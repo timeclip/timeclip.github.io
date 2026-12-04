@@ -55,13 +55,16 @@ h2{font:600 clamp(32px,4vw,48px)/1.08 var(--disp);letter-spacing:-.02em;margin:0
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px;padding-inline:max(5vw,16px);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .logo{display:flex;align-items:center;gap:10px;font:700 18px/1 var(--disp);letter-spacing:-.01em;text-decoration:none}
 .tally{width:8px;height:8px;border-radius:50%;background:var(--rec);box-shadow:0 0 0 3px color-mix(in srgb,var(--rec) 22%,transparent)}
-.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .nav a{padding:10px 12px;font-size:15px;color:var(--mute);text-decoration:none;border-radius:6px}
 .nav a:hover{color:var(--ink);background:var(--panel)}
+.nav .gear{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:8px;color:var(--mute)}
+.nav .gear:hover{color:var(--ink);background:var(--panel)}
+.nav .gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <header class="top">
   <a class="logo" href="#top"><span class="tally" aria-hidden="true"></span><span id="logoName">TIMECLIP</span></a>
-  <nav class="nav" aria-label="주요 메뉴"><a href="#about">소개</a><a href="#works">작업</a><a href="#contact">연락</a></nav>
+  <nav class="nav" aria-label="주요 메뉴"><a href="#about">소개</a><a href="#works">작업</a><a class="gear" href="admin.html" aria-label="관리자 로그인" title="관리자 로그인"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gear"/></svg></a></nav>
 </header>
 
 <style>
