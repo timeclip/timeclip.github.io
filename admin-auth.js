@@ -4,7 +4,11 @@
 window.ADMIN_AUTH = {
   "v": 2,
   "iter": 600000,
-  "repo": null,
+  "repo": {
+    "owner": "timeclip",
+    "repo": "timeclip.github.io",
+    "branch": "main"
+  },
   "accounts": [
     {
       "aid": "Nb1Q+tc0",
