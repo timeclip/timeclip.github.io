@@ -493,19 +493,23 @@ function renderWorks(){
       +(facts?'<dl class="facts">'+facts+'</dl>':'')+'</div>'
       +'<div class="plead">'+tile(v[0],v[0].title,'',true)+'</div>';
     const rest=v.slice(1);
-    const cap=(typeof w.collapseAfter==='number'&&w.collapseAfter>=1)?Math.max(0,w.collapseAfter-1):rest.length;
+    const collapsible=typeof w.collapseAfter==='number'&&w.collapseAfter>=1;
+    const cap=collapsible?Math.max(0,w.collapseAfter-1):rest.length;
     const visibleR=rest.slice(0,cap),hiddenR=rest.slice(cap);
     const n=rest.length===3||rest.length%3===0?3:4;
     const strip=arr=>'<div class="strip" style="--n:'+n+'">'+arr.map(x=>tile(x,x.title,'')).join('')+'</div>';
+    const groupsHTML=(w.groups||[]).map(g=>{const gv=mapv(g.videos);if(!gv.length)return '';return '<div class="vgroup"><h4 class="vgh">'+esc(g.title||'')+'</h4><div class="strip" style="--n:'+(g.cols||3)+'">'+gv.map(x=>tile(x,x.title,'')).join('')+'</div></div>';}).join('');
+    const groupCount=(w.groups||[]).reduce((a,g)=>a+mapv(g.videos).length,0);
     if(rest.length){
-      if(visibleR.length&&visibleR.length<=2&&!hiddenR.length)h+='<div class="mini">'+visibleR.map(x=>tile(x,x.title,'')).join('')+'</div>';
+      if(visibleR.length&&visibleR.length<=2&&!hiddenR.length&&!groupsHTML)h+='<div class="mini">'+visibleR.map(x=>tile(x,x.title,'')).join('')+'</div>';
       else if(visibleR.length)h+=strip(visibleR);
-      if(hiddenR.length){gid++;h+='<div class="more" id="more'+gid+'" hidden>'+strip(hiddenR)+'</div>'
-        +'<button type="button" class="morebtn" data-more="more'+gid+'" aria-expanded="false"><span class="mt">더보기</span> <b>+'+hiddenR.length+'</b></button>';}
     }
-    for(const g of (w.groups||[])){
-      const gv=mapv(g.videos);if(!gv.length)continue;
-      h+='<div class="vgroup"><h4 class="vgh">'+esc(g.title||'')+'</h4><div class="strip" style="--n:'+(g.cols||3)+'">'+gv.map(x=>tile(x,x.title,'')).join('')+'</div></div>';
+    if(collapsible&&(hiddenR.length||groupsHTML)){
+      gid++;const total=hiddenR.length+groupCount;
+      h+='<div class="more" id="more'+gid+'" hidden>'+(hiddenR.length?strip(hiddenR):'')+groupsHTML+'</div>'
+        +'<button type="button" class="morebtn" data-more="more'+gid+'" aria-expanded="false"><span class="mt">더보기</span> <b>+'+total+'</b></button>';
+    } else {
+      h+=groupsHTML;
     }
     h+='</article>';
   }
