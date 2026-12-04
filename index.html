@@ -487,7 +487,7 @@ function renderWorks(){
     flush();
     const facts=(w.facts||[]).map(f=>'<dt>'+esc(f[0])+'</dt><dd>'+esc(f[1])+'</dd>').join('');
     const cls=w.bg?'proj hasbg':'proj';
-    const style=w.bg?' style="background-image:url('+esc(w.bg)+')"':'';
+    const style=w.bg?' style="background-image:linear-gradient(rgba(0,0,0,.06),rgba(0,0,0,.06)),url('+esc(w.bg)+')"':'';
     h+='<article class="'+cls+'"'+style+'><div class="pinfo"><p class="pm"><span class="cat">'+esc(CAT[w.category]||'')+'</span>'+(w.year?'<span class="yr">'+esc(w.year)+'</span>':'')+'</p>'
       +'<h3>'+esc(w.title)+'</h3>'+(w.role?'<p class="pr">'+esc(w.role)+'</p>':'')+(w.desc?'<p class="pd">'+esc(w.desc)+'</p>':'')
       +(facts?'<dl class="facts">'+facts+'</dl>':'')+'</div>'
