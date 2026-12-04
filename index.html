@@ -455,7 +455,7 @@ const vids=w=>mapv(w.videos);
 const vis=w=>(!w.adminOnly||isAdmin);
 const shown=w=>w.link?1:vids(w).length+(w.groups||[]).reduce((a,g)=>a+mapv(g.videos).length,0);
 function tile(v,title,sub,lead){
-  const t='<span class="tt">'+esc(title)+'</span>'+(sub?'<span class="tm">'+esc(sub)+'</span>':'');
+  const t=(title?'<span class="tt">'+esc(title)+'</span>':'')+(sub?'<span class="tm">'+esc(sub)+'</span>':'');
   if(!v.p)return '<div class="tile off'+(lead?' lead':'')+'"><span class="fr slate"><span class="pl" aria-hidden="true"></span><span class="sl">링크 등록 전</span></span>'+t+'</div>';
   const th=v.thumb||v.p.thumb;
   return '<button type="button" class="tile'+(lead?' lead':'')+'" data-src="'+esc(v.youtube)+'" data-t="'+esc(title)+'"><span class="fr">'+(th?'<img src="'+esc(th)+'" alt="" loading="lazy">':'')+'<span class="pl" aria-hidden="true"></span></span>'+t+'</button>';
@@ -491,7 +491,7 @@ function renderWorks(){
     h+='<article class="'+cls+'"'+style+'><div class="pinfo"><p class="pm"><span class="cat">'+esc(CAT[w.category]||'')+'</span>'+(w.year?'<span class="yr">'+esc(w.year)+'</span>':'')+'</p>'
       +'<h3>'+esc(w.title)+'</h3>'+(w.role?'<p class="pr">'+esc(w.role)+'</p>':'')+(w.desc?'<p class="pd">'+esc(w.desc)+'</p>':'')
       +(facts?'<dl class="facts">'+facts+'</dl>':'')+'</div>'
-      +'<div class="plead">'+tile(v[0],v[0].title,'',true)+'</div>';
+      +'<div class="plead">'+tile(v[0],(v.length===1?'':v[0].title),'',true)+'</div>';
     const rest=v.slice(1);
     const collapsible=typeof w.collapseAfter==='number'&&w.collapseAfter>=1;
     const cap=collapsible?Math.max(0,w.collapseAfter-1):rest.length;
