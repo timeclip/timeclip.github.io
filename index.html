@@ -254,9 +254,11 @@ h2{font:600 clamp(32px,4vw,48px)/1.08 var(--disp);letter-spacing:-.02em;margin:0
 .morebtn{grid-column:1/-1;justify-self:start;margin-top:8px;padding:9px 2px;background:none;border:0;color:var(--mute);font:inherit;font-size:15px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;min-height:44px}
 .morebtn:hover{color:var(--ink)}
 .morebtn b{font-weight:600;color:var(--rec);font-family:var(--mono);font-size:14px}
-.proj.hasbg{background-position:center;background-size:cover;border-top:0;border-radius:16px;padding:clamp(22px,3vw,40px);margin-top:16px}
-.proj.hasbg .pd,.proj.hasbg .pr{color:#efe9f2}
-.proj.hasbg .cat{border-color:color-mix(in srgb,#fff 28%,transparent)}
+.proj.hasbg{background-position:top center;background-size:cover;background-repeat:no-repeat;border-top:0;border-radius:16px;padding:clamp(22px,3vw,40px);margin-top:16px}
+.proj.hasbg .pinfo{text-shadow:0 2px 14px rgba(0,0,0,.6),0 1px 4px rgba(0,0,0,.45)}
+.proj.hasbg h3,.proj.hasbg .pd,.proj.hasbg .pr,.proj.hasbg .facts dt,.proj.hasbg .facts dd,.proj.hasbg .cat{color:#fff}
+.proj.hasbg .facts{border-top-color:rgba(255,255,255,.35)}
+.proj.hasbg .cat{border-color:rgba(255,255,255,.5)}
 .linkcard .linkfr{display:grid;place-items:center;background:linear-gradient(150deg,#1d1722,#120f16);text-decoration:none}
 .linkfr .linklbl{font:600 clamp(16px,2vw,20px)/1.2 var(--disp);color:var(--ink);letter-spacing:-.01em;text-align:center;padding:0 16px}
 .btn.out{align-self:start;margin-top:4px}
@@ -482,7 +484,7 @@ function renderWorks(){
     flush();
     const facts=(w.facts||[]).map(f=>'<dt>'+esc(f[0])+'</dt><dd>'+esc(f[1])+'</dd>').join('');
     const cls=w.bg?'proj hasbg':'proj';
-    const style=w.bg?' style="background-image:linear-gradient(rgba(14,11,17,.80),rgba(14,11,17,.88)),url('+esc(w.bg)+')"':'';
+    const style=w.bg?' style="background-image:url('+esc(w.bg)+')"':'';
     h+='<article class="'+cls+'"'+style+'><div class="pinfo"><p class="pm"><span class="cat">'+esc(CAT[w.category]||'')+'</span>'+(w.year?'<span class="yr">'+esc(w.year)+'</span>':'')+'</p>'
       +'<h3>'+esc(w.title)+'</h3>'+(w.role?'<p class="pr">'+esc(w.role)+'</p>':'')+(w.desc?'<p class="pd">'+esc(w.desc)+'</p>':'')
       +(facts?'<dl class="facts">'+facts+'</dl>':'')+'</div>'
