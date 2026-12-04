@@ -138,7 +138,9 @@ h2{font:600 clamp(32px,4vw,48px)/1.08 var(--disp);letter-spacing:-.02em;margin:0
 .career .now+.sep{color:var(--rec)}
 .career b{display:block;font-weight:600;font-size:17px;line-height:1.45}
 .career p{margin:2px 0 0;color:var(--mute);font-size:15px}
-.skills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:clamp(48px,6vw,88px)}
+.botgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(32px,5vw,64px);align-items:start}
+.colh{font:600 clamp(18px,2vw,22px)/1.2 var(--disp);letter-spacing:-.01em;margin:0 0 16px}
+.skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .skills>div{padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 .skills .ib{width:52px;height:52px;border-radius:14px;margin-bottom:20px}
 .skills .ib .ic{width:26px;height:26px}
@@ -146,7 +148,7 @@ h2{font:600 clamp(32px,4vw,48px)/1.08 var(--disp);letter-spacing:-.02em;margin:0
 .skills ul{margin:0;padding:0;list-style:none;color:var(--mute);font-size:15px}
 .skills li{padding:3px 0 3px 14px;position:relative}
 .skills li::before{content:"";position:absolute;left:0;top:.8em;width:5px;height:5px;border-radius:50%;background:var(--dim)}
-@media (max-width:1000px){.skills{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){.botgrid{grid-template-columns:minmax(0,1fr);gap:clamp(36px,6vw,52px)}}
 @media (max-width:760px){.agrid{grid-template-columns:minmax(0,1fr)}.pcol{max-width:300px}}
 @media (max-width:520px){.hl{grid-template-columns:minmax(0,1fr)}.skills{grid-template-columns:minmax(0,1fr)}.career li{grid-template-columns:minmax(0,1fr)}.career .sep{display:none}}
 </style>
@@ -181,15 +183,21 @@ h2{font:600 clamp(32px,4vw,48px)/1.08 var(--disp);letter-spacing:-.02em;margin:0
       </div>
     </div>
   </div>
-  <div class="wrap">
-    <ol class="career" id="career"></ol>
+  <div class="wrap botgrid">
+    <div class="botcol">
+      <h3 class="colh">스킬</h3>
+      <div class="skills" id="skills"></div>
+    </div>
+    <div class="botcol">
+      <h3 class="colh">연혁</h3>
+      <ol class="career" id="career"></ol>
+    </div>
   </div>
-  <div class="wrap skills" id="skills"></div>
 </section>
 
 <style>
 .sub{margin:0;color:var(--mute);font-size:15px}
-.seqfull{margin:clamp(28px,4vw,52px) 0 clamp(24px,3vw,40px)}
+.seqfull{margin-block:clamp(28px,4vw,52px) clamp(24px,3vw,40px)}
 .seqh{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap;margin-bottom:14px}
 .seqh h3{font:600 clamp(18px,2vw,22px)/1.2 var(--disp);letter-spacing:-.01em;margin:0}
 .tl{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
