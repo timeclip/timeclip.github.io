@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>TIMECLIP 관리자</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  calm working tool, same edit-suite dark as the site
+   IDEA   an editor's settings panel: tabs on the left, forms on the right, one save button
+   PICTURE the live list of works with thumbnails is the main working surface
+   COLOUR near-black ground, graphite panels, tally red only for the save action and warnings
+   TYPE   IBM Plex Sans KR for everything, Inter Tight for the brand
+   LAYOUT sticky top bar with status and actions; side tabs above 860px, horizontal tabs below */
+:root{color-scheme:dark;--bg:#0b0b0c;--panel:#141416;--panel2:#1c1c1f;--line:#2a2a2e;--ink:#ecebe6;--mute:#9a9893;--dim:#5b5a56;--rec:#e5372b;--ok:#46b383}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:15px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(3vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{font:700 17px/1 "Inter Tight",sans-serif;display:flex;align-items:center;gap:8px;text-decoration:none}
+.brand i{width:8px;height:8px;border-radius:50%;background:var(--rec)}
+.brand small{font:500 14px "IBM Plex Sans KR",sans-serif;color:var(--mute)}
+.status{flex:1;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status.dirty{color:#f0b36a}.status.ok{color:var(--ok)}.status.err{color:#ff7b70}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:600}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px}
+.btn.ghost{background:none}
+.btn.danger:hover{border-color:#ff7b70;color:#ff7b70}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+.layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;max-width:1180px;margin:0 auto;padding:24px max(3vw,16px) 80px}
+.tabs{position:sticky;top:76px;align-self:start;display:flex;flex-direction:column;gap:2px}
+.tabs button{text-align:left;min-height:42px;padding:0 14px;border:0;border-radius:8px;background:none;color:var(--mute);font:inherit;cursor:pointer}
+.tabs button:hover{color:var(--ink);background:var(--panel)}
+.tabs button[aria-selected=true]{background:var(--panel2);color:var(--ink);font-weight:600}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr);gap:16px}.tabs{position:static;flex-direction:row;overflow-x:auto;border-bottom:1px solid var(--line);padding-bottom:8px}.tabs button{flex:none}}
+
+h1{font-size:26px;line-height:1.2;margin:0 0 6px}
+.lead{margin:0 0 20px;color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+.card h2{font-size:17px;margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.span{grid-column:1/-1}
+@media (max-width:640px){.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}}
+.f{display:block}
+.f>span{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.f small{display:block;font-size:13px;color:var(--dim);margin-top:4px}
+input,textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+textarea{min-height:84px;resize:vertical;line-height:1.5}
+input:focus,textarea:focus,select:focus{border-color:var(--mute);outline:none}
+.chk{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--rec)}
+.col{display:flex;align-items:center;gap:10px}
+.col input[type=color]{width:52px;height:42px;padding:3px;flex:none;cursor:pointer}
+.col code{font-size:13px;color:var(--mute)}
+.help{font-size:14px;color:var(--mute);margin:0}
+.help ol{margin:8px 0 0;padding-left:20px}
+.help li{margin:3px 0}
+.note{padding:12px 14px;border-radius:8px;background:var(--panel2);font-size:14px;color:var(--mute);margin:0 0 16px}
+.note.warn{border:1px solid #6b4a22;color:#f0b36a;background:#1f170d}
+
+.item{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;background:var(--bg)}
+.item-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:14px;color:var(--mute)}
+.ops{display:flex;gap:4px}
+
+details.proj{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:10px}
+details.proj>summary{list-style:none;display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:14px;padding:12px 14px;cursor:pointer}
+details.proj>summary::-webkit-details-marker{display:none}
+details.proj[open]>summary{border-bottom:1px solid var(--line)}
+.sum-t{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sum-m{display:block;font-size:13px;color:var(--mute)}
+@media (max-width:640px){details.proj>summary{grid-template-columns:56px minmax(0,1fr)}details.proj>summary .ops{grid-column:1/-1;justify-content:flex-end}}
+.pbody{padding:16px 14px}
+.th{aspect-ratio:16/9;border-radius:6px;background:#000 center/cover no-repeat;border:1px solid var(--line)}
+.vrow{display:grid;grid-template-columns:88px minmax(0,1fr) minmax(0,1.5fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+@media (max-width:640px){.vrow{grid-template-columns:72px minmax(0,1fr)}.vrow .vu{grid-column:1/-1}.vrow .ops{grid-column:1/-1;justify-content:flex-end}}
+.photo{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.photo .pv{width:144px;aspect-ratio:4/5;border-radius:10px;background:var(--panel2) center/cover;border:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;max-width:min(560px,92vw);padding:12px 16px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:14px}
+.stabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:0 0 18px}
+.stab{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:inherit;cursor:pointer}
+.stab span{font-size:13px;color:var(--dim)}
+.stab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.stab[aria-selected=true] span{color:#55544f}
+.shead2{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.shead2 h2{font-size:20px;margin:0 0 2px}
+.gate{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px 16px}
+.gbox{width:min(400px,100%);display:grid;gap:14px;padding:32px 28px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.gbox h1{margin:8px 0 0;font-size:24px}
+.gbox .btn{min-height:48px;font-size:16px}
+.gmsg{margin:0;min-height:1.5em;font-size:14px;color:#ff7b70}
+.gmsg.info{color:var(--mute)}
+.lockline{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--dim)}
+.ipick{position:relative}
+.ipbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:5px 12px 5px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-align:left}
+.ipbtn:hover,.ipbtn[aria-expanded=true]{border-color:var(--mute)}
+.ipl{flex:1}
+.ipc{color:var(--mute);font-size:12px}
+.ipi{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--panel2);border:1px solid #2c2c31}
+.ipi .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block}
+.iplist{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);min-width:min(340px,calc(100vw - 40px));max-height:340px;overflow:auto;margin:0;padding:6px;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.iplist li{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 8px 4px 4px;border-radius:8px;cursor:pointer;font-size:14px}
+.iplist li>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iplist li:hover,.iplist li:focus{background:var(--panel2);outline:none}
+.iplist li[aria-selected=true]{background:var(--panel2);box-shadow:inset 0 0 0 1px var(--mute)}
+.iplist li[aria-selected=true] .ipi{border-color:var(--rec);color:var(--rec)}
+.who{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--panel2);color:var(--ink);white-space:nowrap}
+.badge{display:inline-block;font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);vertical-align:2px}
+.badge.own{border-color:var(--rec);color:#ff8a80}.badge.warn{border-color:#6b4a22;color:#f0b36a}
+.acc-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}.acc-m{font-size:13px;color:var(--mute)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 12px}
+.pchk{align-items:flex-start;min-height:0;padding:6px 0}.pchk input{margin-top:2px;flex:none}.pchk small{display:block;font-size:12px;color:var(--dim)}
+.acc-ops{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.rbox{display:flex;gap:6px;flex:1;min-width:240px}.rbox input{font-size:14px;padding:6px 10px}
+.scroll{overflow-x:auto}
+table.perm{width:100%;border-collapse:collapse;font-size:14px}table.perm th,table.perm td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.perm th{color:var(--mute);font-weight:500}table.perm small{display:block;color:var(--dim);font-size:12px}
+table.perm .y{color:var(--ok)}table.perm .n{color:var(--dim)}
+#tempBox code{font-size:16px;color:var(--ink);background:var(--bg);padding:3px 8px;border-radius:6px;margin:0 6px;user-select:all}
+#tempBox span{display:block;margin-top:6px}
+@media (max-width:640px){.who{display:none}}
+.banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="gate" id="gate">
+  <form class="gbox" id="gForm" novalidate>
+    <a class="brand" href="index.html"><i></i>TIMECLIP <small>관리자</small></a>
+    <h1>관리자 로그인</h1>
+    <label class="f"><span>아이디</span><input id="gId" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
+    <label class="f"><span>비밀번호</span><input id="gPw" type="password" autocomplete="current-password" required></label>
+    <button class="btn pri" id="gBtn" type="submit">로그인</button>
+    <p class="gmsg" id="gMsg" role="alert"></p>
+    <p class="lockline">5번 틀리면 잠시 잠기고, 30분 동안 사용하지 않으면 자동으로 로그아웃돼요.</p>
+  </form>
+</div>
+<div id="app" hidden>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h3M13.5 14h3M7.5 17.5h3"/></symbol>
+  <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M3 10v4a1 1 0 0 0 1 1h3l8 5V4L7 9H4a1 1 0 0 0-1 1z"/><path d="M7 15l1.5 5h2.5L9.6 15.6M18.5 9a4 4 0 0 1 0 6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><circle cx="19.5" cy="4.5" r="1.2"/></symbol>
+  <symbol id="i-drone" viewBox="0 0 24 24"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/><path d="M7 7l2 2M17 7l-2 2M7 17l2-2M17 17l-2-2"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="13" height="11" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/><circle cx="6.5" cy="10.5" r="1"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><path d="M3 8.5a1.5 1.5 0 0 1 1.5-1.5h2.8l1.7-2.5h6l1.7 2.5h2.8A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><rect x="2.5" y="5" width="9" height="4" rx="1"/><rect x="8" y="10.5" width="13.5" height="4" rx="1"/><rect x="4.5" y="16" width="8" height="4" rx="1"/><path d="M15.5 2.5v19"/><path d="M14 2.5h3"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 2.5l6.5 7-4 10.5h-5l-4-10.5z"/><path d="M12 2.5v8"/><circle cx="12" cy="12" r="1.6"/><path d="M9 22h6"/></symbol>
+  <symbol id="i-social" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="5.5" r="2.8"/><circle cx="18" cy="18.5" r="2.8"/><path d="M8.5 10.7l7-3.9M8.5 13.3l7 3.9"/></symbol>
+  <symbol id="i-party" viewBox="0 0 24 24"><path d="M3 21l4.5-12 7.5 7.5z"/><path d="M14 4.5v2M19.5 10h-2M17.5 6.5l-1.5 1.5M11 3c.8 1.5.8 3 0 4.5M21 13c-1.5-.8-3-.8-4.5 0"/></symbol>
+  <symbol id="i-beauty" viewBox="0 0 24 24"><rect x="8" y="13" width="8" height="8.5" rx="1"/><path d="M9.5 13V8.5l5-3.5V13"/><path d="M8 16.5h8"/></symbol>
+  <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.5 20l3.6-2.2c.6.1 1.2.2 1.9.2 5 0 9-3.1 9-7s-4-7-9-7z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2l5 2.8-5 2.8z"/></symbol>
+</svg>
+<header class="bar">
+  <a class="brand" href="index.html"><i></i>TIMECLIP <small>관리자</small></a>
+  <span class="who" id="who"></span>
+  <span class="status" id="status" role="status">불러오는 중…</span>
+  <div class="acts">
+    <a class="btn" id="previewBtn" href="index.html?preview=1" target="_blank" rel="noopener">미리보기</a>
+    <button class="btn" id="dlBtn" type="button">content.js 받기</button>
+    <button class="btn pri" id="saveBtn" type="button">사이트에 저장</button>
+    <button class="btn ghost" id="logoutBtn" type="button">로그아웃</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="tabs" id="tabs" role="tablist" aria-label="관리 메뉴"></nav>
+  <main id="main">
+    <div class="note banner" id="draftBanner" hidden>
+      <span>이 브라우저에 아직 저장하지 않은 수정본이 있어요.</span>
+      <span class="ops"><button class="btn sm" type="button" id="draftUse">수정본 이어서 하기</button><button class="btn sm ghost" type="button" id="draftDrop">버리기</button></span>
+    </div>
+    <div id="panel"></div>
+  </main>
+</div>
+<div class="toast" id="toast" hidden></div>
+</div>
+
+<script src="admin-auth.js"></script>
+<script src="content.js"></script>
+<script>
+if(window.top!==window.self&&/\.github\.io$/.test(location.hostname)){document.documentElement.innerHTML=''}
+{
+const KEYS=['SITE','HIGHLIGHTS','CAREER','SKILLS','WORKS','CATEGORIES'];
+const ICONS={calendar:'달력',megaphone:'홍보',eye:'관찰카메라',drone:'드론',video:'영상 카메라',photo:'사진 카메라',edit:'편집 타임라인',pen:'디자인',social:'SNS',party:'파티',beauty:'뷰티',play:'재생'};
+const FONTS=['Inter Tight','Poppins','Montserrat','Archivo','Noto Sans KR','Gothic A1'];
+const DEF={accent:'#e5372b',background:'#0b0b0c',surface:'#141416',text:'#ecebe6'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const store={get:(k,ss)=>{try{return(ss?sessionStorage:localStorage).getItem(k)}catch(e){return null}},set:(k,v,ss)=>{try{(ss?sessionStorage:localStorage).setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k)}catch(e){}}};
+
+/* ---------- 데이터 ---------- */
+function normalize(o){
+  for(const k of KEYS)if(o[k]==null)o[k]=(k==='SITE'||k==='CATEGORIES')?{}:[];
+  const S=o.SITE;S.theme=S.theme||{};S.sections=S.sections||{};S.footer=S.footer||{};
+  for(const w of o.WORKS){w.videos=w.videos||[]}
+  for(const k of o.SKILLS){k.items=k.items||[]}
+  return o;
+}
+const fromWin=w=>normalize(clone(Object.fromEntries(KEYS.map(k=>[k,w[k]]))));
+function fromText(text){const w={};window.__pull=w;const sc=document.createElement('script');sc.textContent='(function(window){\n'+text+'\n})(window.__pull);';document.head.append(sc);sc.remove();delete window.__pull;return fromWin(w)}
+let st=fromWin(window),base=JSON.stringify(st),dirty=false,tab='info',openSet=new Set(),wcat=store.get('timeclip-wcat',true)||'';
+
+function serialize(o){
+  const j=v=>JSON.stringify(v,null,2);
+  return '/* =====================================================================\n'
+   +'   TIMECLIP 사이트 내용 파일\n'
+   +'   관리자 페이지(admin.html)에서 저장하면 이 파일이 새로 만들어집니다.\n'
+   +'   직접 고칠 때는 따옴표("")와 쉼표(,)를 지우지 않도록 주의하세요.\n'
+   +'   ===================================================================== */\n\n'
+   +'/* 기본 정보, 연락처, 디자인 */\nwindow.SITE = '+j(o.SITE)+';\n\n'
+   +'/* 소개: 핵심 요약 */\nwindow.HIGHLIGHTS = '+j(o.HIGHLIGHTS)+';\n\n'
+   +'/* 소개: 경력 (end: "now" 는 현재 진행 중) */\nwindow.CAREER = '+j(o.CAREER)+';\n\n'
+   +'/* 소개: 다룰 수 있는 것 */\nwindow.SKILLS = '+j(o.SKILLS)+';\n\n'
+   +'/* 작업 (위에 있을수록 먼저 보입니다) */\nwindow.WORKS = '+j(o.WORKS)+';\n\n'
+   +'/* 작업 분류 */\nwindow.CATEGORIES = '+j(o.CATEGORIES)+';\n';
+}
+
+const getP=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],st);
+function setP(p,v){const ks=p.split('.');let o=st;for(let i=0;i<ks.length-1;i++){if(o[ks[i]]==null)o[ks[i]]={};o=o[ks[i]]}o[ks[ks.length-1]]=v}
+
+let draftT;
+function touch(){
+  dirty=JSON.stringify(st)!==base;
+  status(dirty?'저장하지 않은 변경 사항이 있어요':'저장된 상태와 같아요',dirty?'dirty':'');
+  clearTimeout(draftT);draftT=setTimeout(()=>{if(dirty)store.set('timeclip-draft',JSON.stringify(st));else store.del('timeclip-draft')},300);
+}
+function status(t,c){const s=$('status');s.textContent=t;s.className='status'+(c?' '+c:'')}
+let toastT;
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,4200)}
+
+/* ---------- 유튜브 ---------- */
+function ytId(u){const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/)||String(u||'').trim().match(/^([\w-]{11})$/);return m?m[1]:''}
+const thumb=u=>{const id=ytId(u);return id?'background-image:url(https://i.ytimg.com/vi/'+id+'/mqdefault.jpg)':''};
+
+/* ---------- 입력 칸 ---------- */
+function F(label,p,type,o){
+  o=o||{};const v=getP(p);const dp=' data-p="'+esc(p)+'"';const help=o.help?'<small>'+esc(o.help)+'</small>':'';
+  const ph=o.ph?' placeholder="'+esc(o.ph)+'"':'';const cls=o.span?' span':'';
+  let input;
+  switch(type){
+    case 'area':input='<textarea'+dp+ph+'>'+esc(v)+'</textarea>';break;
+    case 'num':input='<input type="number"'+dp+' data-k="num" value="'+esc(v??'')+'"'+ph+'>';break;
+    case 'end':input='<input'+dp+' data-k="end" value="'+esc(v==='now'?'now':(v??''))+'" placeholder="now 또는 연도">';break;
+    case 'lines':input='<textarea'+dp+' data-k="lines"'+ph+'>'+esc((v||[]).join('\n'))+'</textarea>';break;
+    case 'pairs':input='<textarea'+dp+' data-k="pairs"'+ph+'>'+esc((v||[]).map(x=>x[0]+' | '+x[1]).join('\n'))+'</textarea>';break;
+    case 'check':return '<label class="chk'+cls+'"><input type="checkbox"'+dp+(v!==false&&(v||o.defOn)?' checked':'')+'><span>'+esc(label)+'</span></label>';
+    case 'icon':{const cur=ICONS[v]?v:'play';
+      input='<div class="ipick" data-p="'+esc(p)+'"><button type="button" class="ipbtn" aria-haspopup="listbox" aria-expanded="false"><span class="ipi">'+isvg(cur)+'</span><span class="ipl">'+esc(ICONS[cur])+'</span><span class="ipc" aria-hidden="true">▾</span></button>'
+        +'<ul class="iplist" role="listbox" hidden>'+Object.entries(ICONS).map(([k,l])=>'<li role="option" tabindex="-1" data-v="'+k+'" aria-selected="'+(k===cur)+'"><span class="ipi">'+isvg(k)+'</span><span>'+esc(l)+'</span></li>').join('')+'</ul></div>';
+      return '<div class="f'+cls+'"><span>'+esc(label)+'</span>'+input+'</div>'}
+    case 'select':input='<select'+dp+'>'+o.opts.map(([k,l])=>'<option value="'+esc(k)+'"'+(String(v??'')===String(k)?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>';break;
+    case 'color':{const cur=v||DEF[o.key];input='<span class="col"><input type="color"'+dp+' data-k="color" value="'+esc(cur)+'"><code>'+esc(v||'기본값')+'</code><button class="btn sm ghost" type="button" data-act="reset" data-p="'+esc(p)+'">기본값</button></span>';break}
+    default:input='<input'+dp+' value="'+esc(v??'')+'"'+ph+'>';
+  }
+  const tag=type==='color'?'div':'label';
+  return '<'+tag+' class="f'+cls+'"><span>'+esc(label)+'</span>'+input+help+'</'+tag+'>';
+}
+const ops=(p,i,n)=>'<span class="ops"><button class="btn sm ghost" type="button" data-act="up" data-p="'+p+'" data-i="'+i+'"'+(i===0?' disabled':'')+' aria-label="위로">↑</button><button class="btn sm ghost" type="button" data-act="down" data-p="'+p+'" data-i="'+i+'"'+(i===n-1?' disabled':'')+' aria-label="아래로">↓</button><button class="btn sm ghost danger" type="button" data-act="del" data-p="'+p+'" data-i="'+i+'">삭제</button></span>';
+const wops=(i,pos,n)=>'<span class="ops"><button class="btn sm ghost" type="button" data-act="wup" data-i="'+i+'"'+(pos===0?' disabled':'')+' aria-label="위로">↑</button><button class="btn sm ghost" type="button" data-act="wdown" data-i="'+i+'"'+(pos===n-1?' disabled':'')+' aria-label="아래로">↓</button><button class="btn sm ghost danger" type="button" data-act="del" data-p="WORKS" data-i="'+i+'">삭제</button></span>';
+const isvg=n=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
+const iconOpts=Object.entries(ICONS).map(([k,l])=>[k,l+' ('+k+')']);
+const catOpts=()=>Object.entries(st.CATEGORIES);
+
+/* ---------- 화면 ---------- */
+const PANELS={
+conn(){
+  const c=conn();
+  return '<h1>GitHub 연결</h1><p class="lead">관리자 페이지에서 바로 사이트에 저장하려면 GitHub와 한 번 연결해야 해요.</p>'
+  +'<div class="card"><h2>연결 정보</h2><div class="g3">'
+  +'<label class="f"><span>GitHub 아이디</span><input id="cOwner" value="'+esc(c.owner)+'" placeholder="예: timeclip"></label>'
+  +'<label class="f"><span>저장소 이름</span><input id="cRepo" value="'+esc(c.repo)+'" placeholder="예: timeclip.github.io"></label>'
+  +'<label class="f"><span>브랜치</span><input id="cBranch" value="'+esc(c.branch)+'"></label>'
+  +'<label class="f span"><span>토큰 (Personal access token)</span><input id="cToken" type="password" autocomplete="off" value="" placeholder="'+(c.token?'저장된 토큰이 있어요. 바꿀 때만 입력하세요':'github_pat_로 시작하는 값')+'"><small>토큰은 관리자 비밀번호로 암호화해서 이 브라우저에만 보관하고, 사이트 파일에는 절대 저장하지 않아요.</small></label>'
+  +'</div><p class="acts" style="margin:16px 0 0"><button class="btn pri" type="button" id="cSave">연결 확인</button><button class="btn" type="button" id="cPull">GitHub에서 최신 내용 불러오기</button><button class="btn ghost" type="button" id="cForget">연결 정보 지우기</button></p></div>'
+  +'<div class="card"><h2>토큰 만드는 법 (처음 한 번)</h2><div class="help"><ol>'
+  +'<li>GitHub 오른쪽 위 프로필 사진 → <b>Settings</b></li>'
+  +'<li>왼쪽 맨 아래 <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b></li>'
+  +'<li><b>Generate new token</b> → 이름은 자유, 만료 기간 선택</li>'
+  +'<li>Repository access: <b>Only select repositories</b> → 사이트 저장소 선택</li>'
+  +'<li>Permissions → Repository permissions → <b>Contents</b>를 <b>Read and write</b>로</li>'
+  +'<li><b>Generate token</b> → 나온 값을 복사해서 위 칸에 붙여넣기</li>'
+  +'</ol><p style="margin-top:10px">토큰은 비밀번호와 같아요. 다른 사람에게 보여주지 말고, 유출이 의심되면 GitHub에서 바로 삭제하세요.</p></div></div>';
+},
+info(){
+  return '<h1>기본 정보</h1><p class="lead">첫 화면, 연락처, 하단 카피라이트에 쓰이는 정보예요.</p>'
+  +'<div class="card"><h2>첫 화면</h2><div class="g2">'+F('사이트 이름','SITE.name')+F('이름','SITE.person')+F('직함','SITE.role',null,{span:true})+F('소개 문구','SITE.intro','area',{span:true})
+  +F('쇼릴 유튜브 주소','SITE.showreel',null,{help:'넣으면 첫 화면에 쇼릴 보기 버튼이 생겨요'})+F('배경 영상 파일 경로','SITE.heroVideo',null,{ph:'media/reel.mp4',help:'저장소 media 폴더에 올린 짧은 영상'})+'</div></div>'
+  +'<div class="card"><h2>연락처 · SNS</h2><div class="g2">'+F('이메일','SITE.email')+F('인스타그램 주소','SITE.instagram')+F('유튜브 채널 주소','SITE.youtube')+F('카카오톡 오픈채팅 주소','SITE.kakao')+'</div></div>'
+  +'<div class="card"><h2>하단 카피라이트</h2><div class="g2">'+F('이름 표기','SITE.footer.name')+F('직함 표기','SITE.footer.title')+F('생년월일','SITE.footer.birth',null,{ph:'1990-08-17',help:'나이는 자동 계산돼요'})+F('COPYRIGHT 시작 연도','SITE.footer.since','num')+F('나이 표시','SITE.footer.showAge','check',{defOn:true})+'</div></div>';
+},
+design(){
+  const T='SITE.theme.';
+  return '<h1>디자인</h1><p class="lead">색과 글꼴, 섹션 표시를 바꿔요. 미리보기로 확인한 뒤 저장하세요.</p>'
+  +'<div class="card"><h2>색</h2><div class="g2">'+F('강조색 (재생 헤드, 현재 경력, 표시등)',T+'accent','color',{key:'accent'})+F('배경색',T+'background','color',{key:'background'})+F('패널색 (소개 섹션, 카드)',T+'surface','color',{key:'surface'})+F('글자색',T+'text','color',{key:'text'})+'</div></div>'
+  +'<div class="card"><h2>제목 글꼴</h2><div class="g2">'+F('TIMECLIP과 제목에 쓰는 글꼴',T+'font','select',{opts:[['','기본 (Inter Tight)'],...FONTS.map(f=>[f,f])]})+'</div></div>'
+  +'<div class="card"><h2>섹션 보이기</h2><div class="g2">'+F('소개: 핵심 요약 4칸','SITE.sections.highlights','check',{defOn:true})+F('경력 시퀀스 타임라인','SITE.sections.sequence','check',{defOn:true})+F('소개: 스킬 카드','SITE.sections.skills','check',{defOn:true})+F('링크 없는 영상 칸 보이기','SITE.showEmptySlots','check')+'</div></div>';
+},
+about(){
+  const H=st.HIGHLIGHTS,C=st.CAREER,K=st.SKILLS;
+  return '<h1>소개</h1><p class="lead">프로필 사진, 핵심 요약, 경력, 스킬을 고쳐요.</p>'
+  +'<div class="card"><h2>프로필 사진</h2><div class="photo"><div class="pv" id="pv" style="background-image:url(\''+esc((st.SITE.profilePhoto||'media/profile.jpg'))+'\')"></div><div><p class="help" style="margin-bottom:10px">사진을 고르면 세로 4:5 비율로 가운데를 맞춰 잘라서 올려요.</p><input type="file" id="photoIn" accept="image/jpeg,image/png,image/webp"><p class="acts" style="margin:10px 0 0"><button class="btn pri" type="button" id="photoUp" disabled>사진 올리기</button></p></div></div></div>'
+  +'<div class="card"><h2>핵심 요약 <button class="btn sm" type="button" data-act="add" data-p="HIGHLIGHTS">추가</button></h2>'
+  +H.map((h,i)=>'<div class="item"><div class="item-h"><span>'+(i+1)+'번째 칸</span>'+ops('HIGHLIGHTS',i,H.length)+'</div><div class="g3">'+F('아이콘','HIGHLIGHTS.'+i+'.icon','icon')+F('제목','HIGHLIGHTS.'+i+'.title')+F('설명','HIGHLIGHTS.'+i+'.sub')+'</div></div>').join('')+'</div>'
+  +'<div class="card"><h2>경력 <button class="btn sm" type="button" data-act="add" data-p="CAREER">추가</button></h2><p class="help" style="margin-bottom:12px">경력 시퀀스 타임라인에도 쓰여요. 시작·끝은 2016.5처럼 소수점으로 월을 나타낼 수 있고, 진행 중이면 끝에 now를 넣으세요.</p>'
+  +C.map((c,i)=>'<div class="item"><div class="item-h"><span>'+esc(c.title||'새 경력')+'</span>'+ops('CAREER',i,C.length)+'</div><div class="g4">'+F('시작','CAREER.'+i+'.start','num')+F('끝','CAREER.'+i+'.end','end')+F('타임라인 트랙','CAREER.'+i+'.track','select',{opts:[['V2','V2 (위, 연출·감독)'],['V1','V1 (아래)']]})+F('아이콘','CAREER.'+i+'.icon','icon')+F('제목','CAREER.'+i+'.title',null,{span:true})+F('설명','CAREER.'+i+'.detail',null,{span:true})+'</div></div>').join('')+'</div>'
+  +'<div class="card"><h2>스킬 <button class="btn sm" type="button" data-act="add" data-p="SKILLS">추가</button></h2>'
+  +K.map((k,i)=>'<div class="item"><div class="item-h"><span>'+esc(k.title||'새 스킬')+'</span>'+ops('SKILLS',i,K.length)+'</div><div class="g2">'+F('아이콘','SKILLS.'+i+'.icon','icon')+F('제목','SKILLS.'+i+'.title')+F('내용 (한 줄에 하나씩)','SKILLS.'+i+'.items','lines',{span:true})+'</div></div>').join('')+'</div>';
+},
+works(){
+  const W=st.WORKS,cats=Object.entries(st.CATEGORIES);
+  if(!st.CATEGORIES[wcat])wcat=cats.length?cats[0][0]:'';
+  const idx=W.map((w,i)=>i).filter(i=>W[i].category===wcat),label=st.CATEGORIES[wcat]||'';
+  const live=idx.filter(i=>(W[i].videos||[]).some(v=>v.youtube)).length;
+  return '<h1>작업</h1><p class="lead">섹션을 고른 뒤 그 섹션에 작업과 영상을 올려요. 사이트에서도 이 섹션 순서대로 보이고, 섹션 이름과 순서는 분류 탭에서 바꿀 수 있어요.</p>'
+  +'<div class="stabs" role="tablist" aria-label="작업 섹션">'+cats.map(([k,l])=>'<button type="button" role="tab" class="stab" data-wcat="'+esc(k)+'" aria-selected="'+(k===wcat)+'">'+esc(l)+'<span>'+W.filter(w=>w.category===k).length+'</span></button>').join('')+'</div>'
+  +(cats.length?'<div class="shead2"><div><h2>'+esc(label)+'</h2><p class="help">작업 '+idx.length+'개 · 사이트에 보이는 작업 '+live+'개 · 위에 있을수록 먼저 보여요</p></div><button class="btn pri" type="button" data-act="wadd">이 섹션에 작업 추가</button></div>':'<p class="note">분류가 없어요. 분류 탭에서 먼저 섹션을 만들어 주세요.</p>')
+  +(cats.length&&!idx.length?'<p class="note">이 섹션에는 아직 작업이 없어요. 위의 버튼으로 첫 작업을 추가하세요.</p>':'')
+  +idx.map((i,pos)=>{
+    const w=W[i],lead=(w.videos||[]).find(v=>v.youtube);
+    return '<details class="proj" data-i="'+i+'"'+(openSet.has(i)?' open':'')+'><summary><span class="th" style="'+(lead?thumb(lead.youtube):'')+'"></span><span><span class="sum-t">'+esc(w.title||'제목 없는 작업')+'</span><span class="sum-m">'+sumInfo(w)+'</span></span>'+wops(i,pos,idx.length)+'</summary>'
+    +'<div class="pbody"><div class="g2">'+F('제목','WORKS.'+i+'.title')+F('섹션 (바꾸면 그 섹션으로 옮겨져요)','WORKS.'+i+'.category','select',{opts:catOpts()})+F('연도','WORKS.'+i+'.year',null,{ph:'2024'})+F('역할','WORKS.'+i+'.role',null,{ph:'기획 · 촬영 · 편집'})
+    +F('설명 (영상 여러 개일 때 보여요)','WORKS.'+i+'.desc','area',{span:true})+F('정보 표 (한 줄에 "항목 | 내용")','WORKS.'+i+'.facts','pairs',{span:true,ph:'제작 기간 | 5개월'})+F('영상이 하나여도 크게 보여주기','WORKS.'+i+'.feature','check')+'</div>'
+    +'<h2 style="font-size:15px;margin:18px 0 6px;display:flex;justify-content:space-between;align-items:center">영상 '+(w.videos||[]).length+'개 <button class="btn sm" type="button" data-act="add" data-p="WORKS.'+i+'.videos">영상 추가</button></h2>'
+    +(w.videos||[]).map((v,j)=>'<div class="vrow"><span class="th" data-th="'+i+'.'+j+'" style="'+thumb(v.youtube)+'"></span><input data-p="WORKS.'+i+'.videos.'+j+'.title" value="'+esc(v.title)+'" placeholder="영상 제목" aria-label="영상 제목"><input class="vu" data-p="WORKS.'+i+'.videos.'+j+'.youtube" value="'+esc(v.youtube)+'" placeholder="유튜브 주소" aria-label="유튜브 주소">'+ops('WORKS.'+i+'.videos',j,w.videos.length)+'</div>').join('')
+    +'</div></details>';
+  }).join('');
+},
+cats(){
+  const E=Object.entries(st.CATEGORIES);
+  return '<h1>분류</h1><p class="lead">작업 섹션이에요. 이 순서대로 사이트에 섹션과 분류 버튼이 보이고, 관리자 작업 탭에도 같은 순서로 나와요.</p><div class="card"><h2>분류 목록 <button class="btn sm" type="button" id="catAdd">분류 추가</button></h2>'
+  +E.map(([k,l],i)=>{const used=st.WORKS.filter(w=>w.category===k).length;return '<div class="item"><div class="item-h"><span>작업 '+used+'개 · 코드 '+esc(k)+'</span><span class="ops"><button class="btn sm ghost" type="button" data-cat="up" data-k="'+esc(k)+'"'+(i===0?' disabled':'')+'>↑</button><button class="btn sm ghost" type="button" data-cat="down" data-k="'+esc(k)+'"'+(i===E.length-1?' disabled':'')+'>↓</button><button class="btn sm ghost danger" type="button" data-cat="del" data-k="'+esc(k)+'"'+(used?' disabled title="이 분류를 쓰는 작업이 있어요"':'')+'>삭제</button></span></div>'+F('이름','CATEGORIES.'+k)+'</div>'}).join('')+'</div>';
+},
+team(){
+  const A=window.ADMIN_AUTH,acc=A.accounts||[],eds=acc.filter(a=>a.role!=='owner');
+  const pc=(attr,sel)=>Object.entries(PERMS).map(([k,l])=>'<label class="chk pchk"><input type="checkbox" '+attr+' data-k="'+k+'"'+(sel.includes(k)?' checked':'')+'><span><b>'+l+'</b><small>'+PERM_HELP[k]+'</small></span></label>').join('');
+  return '<h1>편집자 관리</h1><p class="lead">최고관리자는 모든 권한을 갖고, 편집자는 여기서 고른 메뉴만 쓸 수 있어요.</p>'
+  +'<div class="card"><h2>권한 구분</h2><div class="scroll"><table class="perm"><thead><tr><th>메뉴</th><th>최고관리자</th><th>편집자</th></tr></thead><tbody>'
+  +Object.entries(PERMS).map(([k,l])=>'<tr><td><b>'+l+'</b><small>'+PERM_HELP[k]+'</small></td><td class="y">가능</td><td>고른 경우만</td></tr>').join('')
+  +'<tr><td><b>GitHub 연결</b><small>저장소, 토큰</small></td><td class="y">가능</td><td class="n">불가</td></tr><tr><td><b>편집자 관리</b><small>추가, 권한, 비밀번호 초기화, 삭제</small></td><td class="y">가능</td><td class="n">불가</td></tr><tr><td><b>내 계정</b><small>내 비밀번호 바꾸기</small></td><td class="y">가능</td><td class="y">가능</td></tr>'
+  +'</tbody></table></div><p class="help" style="margin-top:12px">편집자가 저장하면 권한 있는 부분만 사이트의 최신 내용 위에 반영되고, 나머지는 건드리지 않아요.</p></div>'
+  +'<div class="note" id="tempBox" hidden></div>'
+  +'<div class="card"><h2>계정 '+acc.length+'개</h2>'
+  +acc.map(a=>'<div class="item acct"><div class="acc-h"><span class="acc-n"><b>'+esc(a.name||'이름 없음')+'</b> <span class="badge'+(a.role==='owner'?' own':'')+'">'+(a.role==='owner'?'최고관리자':'편집자')+'</span>'+(a.mustChange?' <span class="badge warn">첫 로그인 전</span>':'')+'</span><span class="acc-m">'+esc(a.email)+' · '+esc(a.created||'')+'</span></div>'
+    +(a.role==='owner'?'<p class="help">모든 권한. 아이디와 비밀번호는 내 계정 탭에서 바꿔요.</p>'
+      :'<div class="pgrid">'+pc('data-perm="'+esc(a.aid)+'"',a.perms||[])+'</div><div class="acc-ops"><button class="btn sm" type="button" data-team="perm" data-aid="'+esc(a.aid)+'">권한 저장</button><span class="rbox"><input id="rid-'+esc(a.aid)+'" type="email" placeholder="이 편집자 아이디" aria-label="'+esc(a.name)+' 아이디 확인"><button class="btn sm" type="button" data-team="reset" data-aid="'+esc(a.aid)+'">비밀번호 초기화</button></span><button class="btn sm ghost danger" type="button" data-team="del" data-aid="'+esc(a.aid)+'">삭제</button></div>')
+    +'</div>').join('')
+  +(eds.length?'':'<p class="help">아직 편집자가 없어요.</p>')+'</div>'
+  +'<div class="card"><h2>편집자 추가</h2><div class="g3">'
+  +'<label class="f"><span>이름</span><input id="nName" placeholder="예: 김편집"></label>'
+  +'<label class="f"><span>아이디 (이메일)</span><input id="nId" type="email" autocomplete="off" placeholder="editor@example.com"></label>'
+  +'<label class="f"><span>임시 비밀번호</span><span class="col"><input id="nPw" type="password" autocomplete="new-password" placeholder="12자 이상"><button class="btn sm" type="button" data-team="gen">자동 생성</button></span></label>'
+  +'</div><p class="help" style="margin:14px 0 8px">권한 (기본: 작업, 소개)</p><div class="pgrid">'+pc('data-nperm',['works','about']).replace(/data-nperm data-k="(\w+)"/g,'data-nperm="$1"')+'</div>'
+  +'<p class="acts" style="margin:16px 0 0"><button class="btn pri" type="button" data-team="add">편집자 추가</button></p>'
+  +'<p class="help" style="margin-top:12px">편집자는 첫 로그인 때 비밀번호를 직접 바꿔야 해요. 편집자를 삭제하면 팀 열쇠가 바뀌고, GitHub 토큰도 새로 발급하는 걸 권장해요.</p></div>';
+},
+me(){
+  return '<h1>내 계정</h1><p class="lead">'+esc(ME.name||'')+' · '+(ME.role==='owner'?'최고관리자':'편집자')+' · '+esc(ME.email)+'</p>'
+  +(ME.mustChange?'<p class="note warn">처음 로그인했어요. 받은 임시 비밀번호를 내 비밀번호로 바꿔야 다른 메뉴를 쓸 수 있어요.</p>':'')
+  +(ME.role!=='owner'?'<div class="card"><h2>내 권한</h2><p class="help">'+(ME.perms||[]).map(k=>PERMS[k]).join(', ')+'</p></div>':'')
+  +'<div class="card"><h2>비밀번호 · 아이디 변경</h2><div class="g2">'
+  +'<label class="f span"><span>현재 비밀번호</span><input id="mCur" type="password" autocomplete="current-password"></label>'
+  +'<label class="f"><span>이름</span><input id="mName" value="'+esc(ME.name||'')+'"></label>'
+  +'<label class="f"><span>아이디 (이메일)</span><input id="mId" type="email" autocomplete="username" value="'+esc(ME.idPlain||'')+'"></label>'
+  +'<label class="f"><span>새 비밀번호</span><input id="mPw" type="password" autocomplete="new-password"></label>'
+  +'<label class="f"><span>새 비밀번호 확인</span><input id="mPw2" type="password" autocomplete="new-password"></label>'
+  +'</div><p class="help" style="margin-top:10px">12자 이상, 영문 대문자·소문자·숫자·특수문자 중 3가지 이상. 다른 사이트에서 쓰지 않는 비밀번호를 권장해요.</p>'
+  +'<p class="acts" style="margin:16px 0 0"><button class="btn pri" type="button" id="mSave">계정 변경</button></p></div>';
+}
+};
+const TPL={HIGHLIGHTS:()=>({icon:'play',title:'',sub:''}),CAREER:()=>({start:new Date().getFullYear(),end:'now',track:'V1',icon:'video',title:'',detail:''}),SKILLS:()=>({icon:'video',title:'',items:[]}),WORKS:()=>({category:Object.keys(st.CATEGORIES)[0]||'public',title:'새 작업',year:String(new Date().getFullYear()),role:'',videos:[{title:'',youtube:''}]}),videos:()=>({title:'',youtube:''})};
+
+function render(){
+  if(!tabOk(tab))tab=['me','works','about','info','design','cats'].find(tabOk)||'me';
+  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t===tab);
+  $('panel').innerHTML=PANELS[tab]();
+  if(tab==='about')bindPhoto();
+  if(tab==='conn')bindConn();
+  if(tab==='me')$('mSave').onclick=meAction;
+  const ro=!can('works')&&!can('about')&&!can('info')&&!can('design')&&!can('cats');$('saveBtn').hidden=ro||!!(ME&&ME.mustChange);
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!tabOk(b.dataset.t))return;tab=b.dataset.t;openSet.clear();render();scrollTo(0,0);try{history.replaceState(null,'','#'+tab)}catch(_){}});
+
+/* 입력 → 데이터 */
+$('panel').addEventListener('input',e=>{
+  const el=e.target,p=el.dataset.p;if(!p)return;
+  let v;const k=el.dataset.k;
+  if(el.type==='checkbox')v=el.checked;
+  else if(k==='num')v=el.value===''?'':Number(el.value);
+  else if(k==='end')v=/^(now|현재)$/i.test(el.value.trim())?'now':(el.value===''?'':Number(el.value));
+  else if(k==='lines')v=el.value.split('\n').map(s=>s.trim()).filter(Boolean);
+  else if(k==='pairs')v=el.value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const i=s.indexOf('|');return i<0?[s,'']:[s.slice(0,i).trim(),s.slice(i+1).trim()]});
+  else v=el.value;
+  setP(p,v);
+  if(k==='color'){const c=el.parentNode.querySelector('code');if(c)c.textContent=v}
+  const m=p.match(/^WORKS\.(\d+)\.videos\.(\d+)\.youtube$/);if(m){const t=document.querySelector('[data-th="'+m[1]+'.'+m[2]+'"]');if(t)t.style.cssText=thumb(v)}
+  const wm=p.match(/^WORKS\.(\d+)\./);if(wm)updateSummary(+wm[1]);
+  if(/^WORKS\.\d+\.category$/.test(p)){touch();keepOpen();render();toast('\''+(st.CATEGORIES[v]||v)+'\' 섹션으로 옮겼어요');return}
+  touch();
+});
+function sumInfo(w){const n=(w.videos||[]).filter(v=>v.youtube).length;return (w.year?esc(w.year)+' · ':'')+'영상 '+n+'개'+(n?'':' · 링크가 없어 사이트에 안 보임')}
+function updateSummary(i){
+  const d=document.querySelector('details.proj[data-i="'+i+'"]'),w=st.WORKS[i];if(!d||!w)return;
+  d.querySelector('.sum-t').textContent=w.title||'제목 없는 작업';d.querySelector('.sum-m').innerHTML=sumInfo(w);
+  const lead=(w.videos||[]).find(v=>v.youtube);d.querySelector('summary .th').style.cssText=lead?thumb(lead.youtube):'';
+}
+function keepOpen(){openSet=new Set([...document.querySelectorAll('details.proj[open]')].map(d=>+d.dataset.i))}
+
+/* 추가 · 삭제 · 순서 */
+$('panel').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  const act=b.dataset.act,p=b.dataset.p,i=+b.dataset.i;
+  if(act==='reset'){setP(p,'');touch();render();return}
+  if(act==='wadd'){keepOpen();const item=TPL.WORKS();item.category=wcat;const first=st.WORKS.findIndex(w=>w.category===wcat);const at=first<0?st.WORKS.length:first;st.WORKS.splice(at,0,item);openSet=new Set([at,...[...openSet].map(x=>x>=at?x+1:x)]);touch();render();const f=document.querySelector('[data-p="WORKS.'+at+'.title"]');if(f){f.focus();f.select()}return}
+  if(act==='wup'||act==='wdown'){keepOpen();const same=st.WORKS.map((w,k)=>k).filter(k=>st.WORKS[k].category===st.WORKS[i].category);const j=same[same.indexOf(i)+(act==='wup'?-1:1)];if(j!=null){[st.WORKS[i],st.WORKS[j]]=[st.WORKS[j],st.WORKS[i]];swapOpen(i,j)}touch();render();return}
+  const arr=getP(p);if(!Array.isArray(arr))return;
+  keepOpen();
+  const top=p==='WORKS';
+  if(act==='add'){const key=p.split('.').pop();const item=(TPL[key]||TPL.videos)();if(top){arr.unshift(item);openSet=new Set([0,...[...openSet].map(x=>x+1)])}else arr.push(item)}
+  else if(act==='del'){const name=top?(arr[i].title||'이 작업'):'이 항목';if(!window.confirm||(()=>{try{return confirm(name+'을(를) 삭제할까요?')}catch(_){return true}})()){arr.splice(i,1);if(top)openSet=new Set([...openSet].filter(x=>x!==i).map(x=>x>i?x-1:x))}}
+  else if(act==='up'&&i>0){[arr[i-1],arr[i]]=[arr[i],arr[i-1]];if(top)swapOpen(i,i-1)}
+  else if(act==='down'&&i<arr.length-1){[arr[i+1],arr[i]]=[arr[i],arr[i+1]];if(top)swapOpen(i,i+1)}
+  touch();render();
+});
+function swapOpen(a,b){const A=openSet.has(a),B=openSet.has(b);openSet.delete(a);openSet.delete(b);if(A)openSet.add(b);if(B)openSet.add(a)}
+
+/* 아이콘 선택 */
+function closePicks(except){document.querySelectorAll('.ipick').forEach(pk=>{if(pk===except)return;pk.querySelector('.iplist').hidden=true;pk.querySelector('.ipbtn').setAttribute('aria-expanded','false')})}
+function pickIcon(pk,v){
+  setP(pk.dataset.p,v);
+  pk.querySelector('.ipbtn .ipi').innerHTML=isvg(v);pk.querySelector('.ipl').textContent=ICONS[v];
+  pk.querySelectorAll('li').forEach(li=>li.setAttribute('aria-selected',li.dataset.v===v));
+  closePicks();pk.querySelector('.ipbtn').focus();touch();
+}
+$('panel').addEventListener('click',e=>{
+  const btn=e.target.closest('.ipbtn'),li=e.target.closest('.iplist li');
+  if(btn){const pk=btn.parentNode,list=pk.querySelector('.iplist'),open=list.hidden;closePicks(pk);list.hidden=!open;btn.setAttribute('aria-expanded',open);if(open)(list.querySelector('[aria-selected=true]')||list.firstElementChild).focus();return}
+  if(li){pickIcon(li.closest('.ipick'),li.dataset.v);return}
+});
+$('panel').addEventListener('keydown',e=>{
+  const li=e.target.closest('.iplist li');if(!li)return;
+  const all=[...li.parentNode.children],i=all.indexOf(li),go=n=>{const t=all[Math.max(0,Math.min(all.length-1,n))];t.focus();e.preventDefault()};
+  if(e.key==='ArrowDown')go(i+2);else if(e.key==='ArrowUp')go(i-2);else if(e.key==='ArrowRight')go(i+1);else if(e.key==='ArrowLeft')go(i-1);
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();pickIcon(li.closest('.ipick'),li.dataset.v)}
+  else if(e.key==='Escape'){e.preventDefault();const pk=li.closest('.ipick');closePicks();pk.querySelector('.ipbtn').focus()}
+});
+document.addEventListener('click',e=>{if(!e.target.closest('.ipick'))closePicks()});
+
+$('panel').addEventListener('click',e=>{if(tab==='team')teamAction(e)});
+/* 분류 */
+$('panel').addEventListener('click',e=>{
+  const sb=e.target.closest('[data-wcat]');if(sb){wcat=sb.dataset.wcat;store.set('timeclip-wcat',wcat,true);openSet.clear();render();return}
+  if(e.target.id==='catAdd'){let n=1;while(st.CATEGORIES['cat'+n])n++;st.CATEGORIES['cat'+n]='새 분류';touch();render();return}
+  const b=e.target.closest('[data-cat]');if(!b)return;
+  const E=Object.entries(st.CATEGORIES),i=E.findIndex(x=>x[0]===b.dataset.k);
+  if(b.dataset.cat==='del')E.splice(i,1);
+  else if(b.dataset.cat==='up'&&i>0)[E[i-1],E[i]]=[E[i],E[i-1]];
+  else if(b.dataset.cat==='down'&&i<E.length-1)[E[i+1],E[i]]=[E[i],E[i+1]];
+  st.CATEGORIES=Object.fromEntries(E);touch();render();
+});
+
+/* ---------- GitHub ---------- */
+function conn(){
+  let c={};try{c=JSON.parse(store.get('timeclip-gh')||'{}')}catch(_){}
+  const h=location.hostname;const guess=h.endsWith('.github.io')?h.split('.')[0]:'';
+  const R=(window.ADMIN_AUTH&&window.ADMIN_AUTH.repo)||{};
+  return{owner:c.owner||R.owner||guess,repo:c.repo||R.repo||(guess?guess+'.github.io':''),branch:c.branch||R.branch||'main',token:TOKEN};
+}
+async function saveConn(){
+  const c={owner:$('cOwner').value.trim(),repo:$('cRepo').value.trim(),branch:$('cBranch').value.trim()||'main'};
+  store.set('timeclip-gh',JSON.stringify(c));
+  const t=$('cToken').value.trim();if(t){TOKEN=t;$('cToken').value='';$('cToken').placeholder='저장된 토큰이 있어요. 바꿀 때만 입력하세요'}
+  return {c,t};
+}
+async function gh(path,method,body){
+  const c=conn();if(!c.owner||!c.repo||!c.token)throw new Error('GitHub 연결 정보가 없어요. GitHub 연결 탭에서 먼저 연결해 주세요.');
+  const url='https://api.github.com/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo)+'/contents/'+path.split('/').map(encodeURIComponent).join('/')+(method==='GET'?'?ref='+encodeURIComponent(c.branch)+'&t='+Date.now():'');
+  const r=await fetch(url,{method,headers:{'Authorization':'Bearer '+c.token,'Accept':'application/vnd.github+json'},body:body?JSON.stringify(Object.assign({branch:c.branch},body)):undefined});
+  if(method==='GET'&&r.status===404)return null;
+  if(!r.ok){let m='';try{m=(await r.json()).message}catch(_){}throw new Error(r.status===401?'토큰이 맞지 않거나 만료됐어요.':r.status===403?'토큰 권한이 부족해요. Contents 권한을 Read and write로 설정해 주세요.':r.status===404?'저장소를 찾을 수 없어요. 아이디와 저장소 이름을 확인해 주세요.':'GitHub 오류 '+r.status+(m?': '+m:''))}
+  return r.json();
+}
+const b64e=str=>{const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(s)};
+const b64d=b64=>new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function putFile(path,b64,msg){const cur=await gh(path,'GET');return gh(path,'PUT',{message:msg,content:b64,sha:cur?cur.sha:undefined})}
+
+function bindConn(){
+  $('cSave').onclick=async()=>{const {c,t}=await saveConn();status('연결 확인 중…');try{const f=await gh('content.js','GET');
+    if(t)await setToken(t);
+    const A=window.ADMIN_AUTH,R=A.repo||{};if(R.owner!==c.owner||R.repo!==c.repo||R.branch!==c.branch){const A2=await fetchAuth();A2.repo=c;await commitAuth(A2,'저장소 정보 저장')}
+    status(f?'연결됐어요. 이제 사이트에 저장할 수 있어요.':'연결됐지만 content.js가 없어요. 저장하면 새로 만들어져요.','ok');toast('GitHub 연결 완료')}catch(err){status(err.message,'err')}};
+  $('cPull').onclick=async()=>{await saveConn();if(dirty){let ok=true;try{ok=confirm('저장하지 않은 변경 사항을 버리고 GitHub의 최신 내용을 불러올까요?')}catch(_){}if(!ok)return}status('불러오는 중…');try{const f=await gh('content.js','GET');if(!f)throw new Error('GitHub에 content.js가 없어요.');st=fromText(b64d(f.content));base=JSON.stringify(st);touch();status('GitHub의 최신 내용을 불러왔어요','ok')}catch(err){status(err.message,'err')}};
+  $('cForget').onclick=async()=>{store.del('timeclip-gh');store.del(VAULT);TOKEN='';render();toast('이 기기의 연결 정보와 토큰을 지웠어요')};
+}
+
+/* 편집자는 권한 있는 부분만 최신 내용 위에 덮어써요 */
+function scoped(R,S){
+  const o=normalize(clone(R));
+  if(can('works'))o.WORKS=clone(S.WORKS);
+  if(can('cats'))o.CATEGORIES=clone(S.CATEGORIES);
+  if(can('about')){o.HIGHLIGHTS=clone(S.HIGHLIGHTS);o.CAREER=clone(S.CAREER);o.SKILLS=clone(S.SKILLS);o.SITE.profilePhoto=S.SITE.profilePhoto}
+  if(can('info'))for(const k of ['name','person','role','intro','showreel','heroVideo','email','instagram','youtube','kakao','footer'])o.SITE[k]=clone(S.SITE[k]??'');
+  if(can('design')){o.SITE.theme=clone(S.SITE.theme);o.SITE.sections=clone(S.SITE.sections);o.SITE.showEmptySlots=S.SITE.showEmptySlots}
+  return o;
+}
+async function save(){
+  try{
+    $('saveBtn').disabled=true;status('저장 중…');
+    let outSt=st;
+    if(ME.role!=='owner'){const f=await gh('content.js','GET');outSt=scoped(f?fromText(b64d(f.content)):fromWin(window),st)}
+    await putFile('content.js',b64e(serialize(outSt)),(ME.name||'관리자')+': 관리자 페이지에서 사이트 내용 수정');
+    if(outSt!==st){st=outSt;render()}
+    base=JSON.stringify(st);touch();store.del('timeclip-draft');
+    status('저장 완료. 1~2분 뒤 사이트에 반영돼요.','ok');toast('저장했어요. 1~2분 뒤 사이트에 반영됩니다.');
+  }catch(err){status(err.message,'err');if(/연결/.test(err.message)){tab='conn';render()}}
+  finally{$('saveBtn').disabled=false}
+}
+$('saveBtn').addEventListener('click',save);
+
+/* 프로필 사진 */
+let photoData='';
+function bindPhoto(){
+  $('photoIn').onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{
+      const url=URL.createObjectURL(f);const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
+      const W=1000,H=1250,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+      const s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;
+      cv.getContext('2d').drawImage(img,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(url);
+      photoData=cv.toDataURL('image/jpeg',.88);$('pv').style.backgroundImage='url('+photoData+')';$('photoUp').disabled=false;
+    }catch(_){toast('사진을 읽지 못했어요. JPG나 PNG 파일을 골라 주세요.')}
+  };
+  $('photoUp').onclick=async()=>{
+    if(!photoData)return;
+    try{$('photoUp').disabled=true;status('사진 올리는 중…');
+      await putFile('media/profile.jpg',photoData.split(',')[1],'관리자 페이지에서 프로필 사진 변경');
+      st.SITE.profilePhoto='media/profile.jpg?v='+Date.now();photoData='';
+      await save();
+    }catch(err){status(err.message,'err');$('photoUp').disabled=false}
+  };
+}
+
+/* 미리보기 · 내려받기 */
+$('previewBtn').addEventListener('click',()=>{store.set('timeclip-draft',JSON.stringify(st))});
+$('dlBtn').addEventListener('click',()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([serialize(st)],{type:'text/javascript'}));a.download='content.js';document.body.append(a);a.click();a.remove();
+  toast('content.js를 받았어요. GitHub 저장소에 올리면 사이트에 반영돼요.');
+});
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+
+/* ---------- 계정 · 권한 · 암호화 ---------- */
+const PERMS={works:'작업',about:'소개',info:'기본 정보',design:'디자인',cats:'분류'};
+const PERM_HELP={works:'작업과 영상 추가·수정·삭제·순서',about:'프로필 사진, 핵심 요약, 경력, 스킬',info:'첫 화면 문구, 연락처, 카피라이트',design:'색, 글꼴, 섹션 보이기',cats:'작업 섹션 이름과 순서'};
+const TAB_PERM={conn:'owner',info:'info',design:'design',about:'about',works:'works',cats:'cats',team:'owner',me:'any'};
+const ITER=600000,LOCK='timeclip-lock',VAULT='timeclip-vault';
+let TOKEN='',ME=null,KRAW=null,KEY_K=null,VKEY=null,VSALT=null;
+const enc=new TextEncoder(),dec=new TextDecoder();
+const u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+const tob64=buf=>{const b=new Uint8Array(buf);let s='';for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s)};
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const cred=(id,pw)=>String(id).trim().toLowerCase()+'\n'+pw;
+const idHash=async id=>tob64(await crypto.subtle.digest('SHA-256',enc.encode('timeclip:'+String(id).trim().toLowerCase())));
+async function pbBits(m,salt){const k=await crypto.subtle.importKey('raw',enc.encode(m),'PBKDF2',false,['deriveBits']);return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:ITER},k,256)}
+async function pbKey(m,salt){const k=await crypto.subtle.importKey('raw',enc.encode(m),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:ITER},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function aesEnc(key,data){const iv=rnd(12);return{iv:tob64(iv),ct:tob64(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,data))}}
+const aesDec=(key,o)=>crypto.subtle.decrypt({name:'AES-GCM',iv:u8(o.iv)},key,u8(o.ct));
+const importK=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+async function wrapFor(pub,raw){const k=await crypto.subtle.importKey('spki',u8(pub),{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);return tob64(await crypto.subtle.encrypt({name:'RSA-OAEP'},k,raw))}
+function same(a,b){a=new Uint8Array(a);b=new Uint8Array(b);if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a[i]^b[i];return d===0}
+function mask(e){e=String(e).trim().toLowerCase();const i=e.indexOf('@');if(i<0)return e.slice(0,2)+'***';const a=e.slice(0,i);return a.slice(0,3)+'*'.repeat(Math.max(2,a.length-3))+e.slice(i)}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const can=p=>!!ME&&(ME.role==='owner'||(p!=='owner'&&(ME.perms||[]).includes(p)));
+const tabOk=t=>{const p=TAB_PERM[t];if(ME&&ME.mustChange)return t==='me';return p==='any'||can(p)};
+function pwCheck(pw){const n=[/[a-z]/,/[A-Z]/,/\d/,/[^A-Za-z0-9]/].filter(r=>r.test(pw)).length;if(pw.length<12)return '비밀번호는 12자 이상이어야 해요';if(n<3)return '영문 대문자, 소문자, 숫자, 특수문자 중 3가지 이상을 섞어 주세요';return ''}
+function genPw(){const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%*?';const r=rnd(16);let s='';for(const x of r)s+=c[x%c.length];return /\d/.test(s)&&/[!@#$%*?]/.test(s)&&/[A-Z]/.test(s)&&/[a-z]/.test(s)?s:genPw()}
+
+/* 새 계정(또는 새 비밀번호) 만들기: 비밀번호마다 새 열쇠쌍을 만들어요 */
+async function makeAccount(o){
+  const m=cred(o.id,o.pw),salt=rnd(16),ksalt=rnd(16);
+  const kp=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
+  const pk8=await crypto.subtle.exportKey('pkcs8',kp.privateKey),spki=await crypto.subtle.exportKey('spki',kp.publicKey);
+  return{aid:o.aid||tob64(rnd(6)),idh:await idHash(o.id),email:mask(o.id),name:o.name||'',role:o.role,perms:o.role==='owner'?Object.keys(PERMS):(o.perms||[]),
+    salt:tob64(salt),hash:tob64(await pbBits(m,salt)),ksalt:tob64(ksalt),priv:await aesEnc(await pbKey(m,ksalt),pk8),pub:tob64(spki),
+    kwrap:tob64(await crypto.subtle.encrypt({name:'RSA-OAEP'},kp.publicKey,KRAW)),mustChange:!!o.mustChange,created:o.created||today()};
+}
+function evalFile(text){const w={};window.__pull=w;const sc=document.createElement('script');sc.textContent='(function(window){\n'+text+'\n})(window.__pull);';document.head.append(sc);sc.remove();delete window.__pull;return w}
+async function fetchAuth(){const f=await gh('admin-auth.js','GET');const A=f?evalFile(b64d(f.content)).ADMIN_AUTH:null;return A&&A.v===2?A:clone(window.ADMIN_AUTH)}
+async function commitAuth(A,msg){
+  const file='/* TIMECLIP 관리자 계정 정보\n   비밀번호 원문은 들어 있지 않아요. 되돌릴 수 없는 확인값과 암호화된 열쇠만 들어 있습니다.\n   계정은 관리자 페이지 > 편집자 관리 / 내 계정에서 바꾸세요. 직접 고치면 로그인이 안 될 수 있어요. */\nwindow.ADMIN_AUTH = '+JSON.stringify(A,null,2)+';\n';
+  await putFile('admin-auth.js',b64e(file),msg);window.ADMIN_AUTH=A;
+  const me=A.accounts.find(a=>a.aid===ME.aid);if(me)ME=Object.assign({},me,{idPlain:ME.idPlain});
+}
+
+/* 최고관리자 기기 보관함 (GitHub 토큰) */
+async function vaultOpen(m){
+  let v=null;try{v=JSON.parse(store.get(VAULT)||'null')}catch(_){}
+  VSALT=v&&v.salt?u8(v.salt):rnd(16);VKEY=await pbKey(m,VSALT);
+  if(v&&v.ct){try{TOKEN=dec.decode(await aesDec(VKEY,v))}catch(_){store.del(VAULT)}}
+}
+async function vaultSave(t){
+  if(!t){store.del(VAULT);return}
+  const o=await aesEnc(VKEY,enc.encode(t));store.set(VAULT,JSON.stringify({v:1,salt:tob64(VSALT),iv:o.iv,ct:o.ct}));
+}
+/* 토큰 바꾸기: 편집자가 있으면 팀 열쇠로 암호화해서 공유 */
+async function setToken(t){
+  TOKEN=t;await vaultSave(t);
+  const A=await fetchAuth();const hasEd=A.accounts.some(a=>a.role!=='owner');
+  const ct=hasEd?await aesEnc(KEY_K,enc.encode(t)):null;
+  if(JSON.stringify(A.tokenCt)!==JSON.stringify(ct)){A.tokenCt=ct;await commitAuth(A,'GitHub 토큰 갱신')}
+}
+
+async function login(id,pw){
+  const A=window.ADMIN_AUTH;if(!A||A.v!==2||!Array.isArray(A.accounts))throw new Error('auth');
+  const m=cred(id,pw),h=await idHash(id),acc=A.accounts.find(a=>a.idh===h);
+  if(!acc){await pbBits(m,rnd(16));return false}
+  if(!same(await pbBits(m,u8(acc.salt)),u8(acc.hash)))return false;
+  const pk8=await aesDec(await pbKey(m,u8(acc.ksalt)),acc.priv);
+  const priv=await crypto.subtle.importKey('pkcs8',pk8,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);
+  KRAW=new Uint8Array(await crypto.subtle.decrypt({name:'RSA-OAEP'},priv,u8(acc.kwrap)));KEY_K=await importK(KRAW);
+  ME=Object.assign({},acc,{idPlain:String(id).trim().toLowerCase()});
+  if(A.tokenCt){try{TOKEN=dec.decode(await aesDec(KEY_K,A.tokenCt))}catch(_){}}
+  if(acc.role==='owner')await vaultOpen(m);
+  return true;
+}
+
+const gmsg=(t,info)=>{$('gMsg').textContent=t;$('gMsg').className='gmsg'+(info?' info':'')};
+$('gForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!window.ADMIN_AUTH)return gmsg('admin-auth.js 파일을 찾을 수 없어요.');
+  if(!window.crypto||!crypto.subtle)return gmsg('이 브라우저나 주소에서는 보안 로그인을 쓸 수 없어요. https 주소로 접속해 주세요.');
+  let L={n:0,until:0};try{L=Object.assign(L,JSON.parse(store.get(LOCK)||'{}'))}catch(_){}
+  if(Date.now()<L.until)return gmsg('로그인 시도가 너무 많아요. '+Math.ceil((L.until-Date.now())/60000)+'분 뒤에 다시 시도해 주세요.');
+  const id=$('gId').value,pw=$('gPw').value;if(!id||!pw)return gmsg('아이디와 비밀번호를 입력해 주세요.');
+  $('gBtn').disabled=true;gmsg('확인 중…',true);
+  try{
+    if(!(await login(id,pw))){
+      L.n++;if(L.n>=5)L.until=Date.now()+Math.min(60,5*Math.pow(2,L.n-5))*60000;store.set(LOCK,JSON.stringify(L));
+      $('gPw').value='';return gmsg('아이디 또는 비밀번호가 맞지 않아요.'+(L.n>=3&&L.n<5?' ('+(5-L.n)+'번 더 틀리면 잠깐 잠겨요)':''));
+    }
+    store.del(LOCK);$('gPw').value='';$('gate').remove();$('app').hidden=false;startApp();
+  }catch(err){gmsg('로그인 중 오류가 났어요. 페이지를 새로 고침해 주세요.')}
+  finally{const b=$('gBtn');if(b)b.disabled=false}
+});
+if(/[?&]timeout/.test(location.search))gmsg('30분 동안 사용하지 않아 자동으로 로그아웃됐어요.',true);
+store.del('timeclip-gh-token');
+const out=q=>{if(dirty)store.set('timeclip-draft',JSON.stringify(st));dirty=false;TOKEN='';location.replace(location.pathname+(q||''))};
+$('logoutBtn').addEventListener('click',()=>out(''));
+let idleT;const bump=()=>{clearTimeout(idleT);idleT=setTimeout(()=>out('?timeout=1'),30*60000)};
+
+/* 편집자 관리 · 내 계정 동작 */
+function showTemp(name,pw){
+  $('tempBox').hidden=false;$('tempBox').innerHTML='<b>'+esc(name)+'</b>님의 임시 비밀번호 <code id="tempPw">'+esc(pw)+'</code> <button class="btn sm" type="button" id="tempCopy">복사</button><br><span>이 화면을 벗어나면 다시 볼 수 없어요. 편집자에게 직접 전달하고, 첫 로그인 때 새 비밀번호로 바꾸게 돼요.</span>';
+  $('tempCopy').onclick=async()=>{try{await navigator.clipboard.writeText(pw);toast('복사했어요')}catch(_){toast('복사하지 못했어요. 직접 선택해서 복사해 주세요.')}};
+}
+async function teamAction(e){
+  const b=e.target.closest('[data-team]');if(!b)return;
+  const act=b.dataset.team,aid=b.dataset.aid;
+  if(act==='gen'){$('nPw').value=genPw();$('nPw').type='text';return}
+  try{
+    if(!TOKEN)throw new Error('GitHub 연결을 먼저 마쳐야 계정을 관리할 수 있어요.');
+    b.disabled=true;
+    if(act==='add'){
+      const name=$('nName').value.trim(),id=$('nId').value.trim(),pw=$('nPw').value,perms=[...document.querySelectorAll('[data-nperm]:checked')].map(x=>x.dataset.nperm);
+      if(!name)throw new Error('이름을 입력해 주세요');
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id))throw new Error('아이디는 이메일 형식으로 입력해 주세요');
+      const bad=pwCheck(pw);if(bad)throw new Error(bad);
+      if(!perms.length)throw new Error('권한을 하나 이상 골라 주세요');
+      status('편집자 추가 중…');
+      const A=await fetchAuth(),h=await idHash(id);
+      if(A.accounts.some(a=>a.idh===h))throw new Error('이미 등록된 아이디예요');
+      A.accounts.push(await makeAccount({id,pw,name,role:'editor',perms,mustChange:true}));
+      if(!A.tokenCt)A.tokenCt=await aesEnc(KEY_K,enc.encode(TOKEN));
+      await commitAuth(A,'편집자 추가: '+name);
+      render();showTemp(name,pw);status('편집자를 추가했어요. 1~2분 뒤부터 로그인할 수 있어요.','ok');return;
+    }
+    const A=await fetchAuth(),acc=A.accounts.find(a=>a.aid===aid);if(!acc)throw new Error('계정을 찾을 수 없어요. 새로 고침해 주세요.');
+    if(acc.role==='owner')throw new Error('최고관리자 계정은 내 계정 탭에서 바꿔요');
+    if(act==='perm'){
+      const perms=[...document.querySelectorAll('[data-perm="'+aid+'"]:checked')].map(x=>x.dataset.k);
+      if(!perms.length)throw new Error('권한을 하나 이상 남겨 주세요');
+      acc.perms=perms;await commitAuth(A,'편집자 권한 변경: '+acc.name);status(acc.name+'님 권한을 저장했어요','ok');
+    }
+    else if(act==='reset'){
+      let ok=true;try{ok=confirm(acc.name+'님의 비밀번호를 초기화할까요? 지금 비밀번호로는 더 이상 로그인할 수 없어요.')}catch(_){}if(!ok)return;
+      const id=($('rid-'+aid)||{}).value||'';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id.trim()))throw new Error('초기화하려면 이 편집자의 아이디(이메일)를 입력해 주세요');
+      if(await idHash(id)!==acc.idh)throw new Error('입력한 아이디가 이 편집자의 아이디와 달라요');
+      const pw=genPw();
+      Object.assign(acc,await makeAccount({id,pw,name:acc.name,role:'editor',perms:acc.perms,aid:acc.aid,created:acc.created,mustChange:true}));
+      await commitAuth(A,'편집자 비밀번호 초기화: '+acc.name);render();showTemp(acc.name,pw);status('비밀번호를 초기화했어요','ok');
+    }
+    else if(act==='del'){
+      let ok=true;try{ok=confirm(acc.name+'님을 편집자에서 삭제할까요?')}catch(_){}if(!ok)return;
+      status('삭제하고 팀 열쇠를 바꾸는 중…');
+      A.accounts=A.accounts.filter(a=>a.aid!==aid);
+      KRAW=rnd(32);KEY_K=await importK(KRAW);
+      for(const a of A.accounts)a.kwrap=await wrapFor(a.pub,KRAW);
+      A.tokenCt=A.accounts.some(a=>a.role!=='owner')?await aesEnc(KEY_K,enc.encode(TOKEN)):null;
+      await commitAuth(A,'편집자 삭제: '+acc.name);render();
+      status('삭제했어요. 안전을 위해 GitHub 토큰을 새로 발급해서 GitHub 연결 탭에 넣어 주세요.','ok');
+    }
+  }catch(err){status(err.message,'err')}
+  finally{b.disabled=false}
+}
+async function meAction(){
+  const cur=$('mCur').value,id=($('mId').value||ME.idPlain).trim(),name=$('mName').value.trim(),pw=$('mPw').value,pw2=$('mPw2').value;
+  try{
+    if(!TOKEN)throw new Error(ME.role==='owner'?'GitHub 연결을 먼저 마쳐 주세요':'최고관리자가 GitHub 연결을 마쳐야 계정을 바꿀 수 있어요');
+    const A0=window.ADMIN_AUTH,acc0=A0.accounts.find(a=>a.aid===ME.aid);
+    if(!acc0||!same(await pbBits(cred(ME.idPlain,cur),u8(acc0.salt)),u8(acc0.hash)))throw new Error('현재 비밀번호가 맞지 않아요');
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id))throw new Error('아이디는 이메일 형식으로 입력해 주세요');
+    const bad=pwCheck(pw);if(bad)throw new Error(bad);
+    if(pw!==pw2)throw new Error('새 비밀번호 확인이 일치하지 않아요');
+    if(pw===cur)throw new Error('지금과 다른 비밀번호를 써 주세요');
+    $('mSave').disabled=true;status('계정 변경 중…');
+    const A=await fetchAuth(),i=A.accounts.findIndex(a=>a.aid===ME.aid);if(i<0)throw new Error('계정을 찾을 수 없어요');
+    const h=await idHash(id);if(A.accounts.some((a,j)=>j!==i&&a.idh===h))throw new Error('다른 계정이 쓰는 아이디예요');
+    const old=A.accounts[i];
+    A.accounts[i]=await makeAccount({id,pw,name:name||old.name,role:old.role,perms:old.perms,aid:old.aid,created:old.created,mustChange:false});
+    ME.idPlain=id.toLowerCase();
+    await commitAuth(A,'관리자 계정 변경: '+(name||old.name));
+    if(ME.role==='owner'){VSALT=rnd(16);VKEY=await pbKey(cred(id,pw),VSALT);await vaultSave(TOKEN)}
+    ['mCur','mPw','mPw2'].forEach(k=>$(k).value='');
+    buildTabs();render();status('계정을 바꿨어요. 1~2분 뒤부터 새 비밀번호로 로그인돼요.','ok');
+  }catch(err){status(err.message,'err')}
+  finally{const b=$('mSave');if(b)b.disabled=false}
+}
+function buildTabs(){
+  const T=[['conn','GitHub 연결'],['info','기본 정보'],['design','디자인'],['about','소개'],['works','작업'],['cats','분류'],['team','편집자 관리'],['me','내 계정']];
+  $('tabs').innerHTML=T.filter(([t])=>tabOk(t)).map(([t,l])=>'<button type="button" role="tab" data-t="'+t+'">'+l+'</button>').join('');
+  $('who').textContent=(ME.name||ME.email)+' · '+(ME.role==='owner'?'최고관리자':'편집자');
+}
+
+/* 시작 */
+function startApp(){
+  ['pointerdown','keydown','scroll'].forEach(ev=>addEventListener(ev,bump,{passive:true}));bump();
+  const d=store.get('timeclip-draft');
+  if(d&&d!==base){$('draftBanner').hidden=false}
+  $('draftUse').onclick=()=>{try{st=normalize(JSON.parse(store.get('timeclip-draft')));touch();render()}catch(_){}$('draftBanner').hidden=true};
+  $('draftDrop').onclick=()=>{store.del('timeclip-draft');$('draftBanner').hidden=true};
+  buildTabs();
+  const h=location.hash.slice(1);
+  if(ME.mustChange)tab='me';else if(PANELS[h]&&tabOk(h))tab=h;else if(ME.role==='owner'&&!TOKEN)tab='conn';else tab=['works','about','info','design','cats','me'].find(tabOk);
+  render();
+  if(ME.mustChange)status('처음 로그인했어요. 새 비밀번호로 바꿔야 다른 메뉴를 쓸 수 있어요','dirty');
+  else status(TOKEN?'GitHub 연결됨':(ME.role==='owner'?'GitHub에 연결하면 여기서 바로 저장할 수 있어요':'최고관리자가 GitHub 연결을 마쳐야 저장할 수 있어요'),TOKEN?'':'err');
+}
+}
+</script>
+</body>
+</html>
