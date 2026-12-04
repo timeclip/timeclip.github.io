@@ -105,10 +105,13 @@ window.SKILLS = [
 ];
 
 /* ---------- 작업 ----------
-   category: "public"(국가행사 홍보) / "business"(사업체 홍보) / "wedding"(웨딩)
-             "directing"(뉴미디어 · 유튜브) / "edit"(유튜브 편집)
+   category: 아래 CATEGORIES의 키를 사용
    영상이 여러 개인 프로젝트는 크게, 하나인 프로젝트는 카드로 보여집니다.
-   영상이 하나여도 설명과 함께 크게 보여주려면 feature: true 를 넣으세요.
+   영상이 하나여도 설명과 함께 크게 보여주려면 feature: true
+   collapseAfter: N  →  영상 N개까지만 보이고 나머지는 '더보기'로 접힘
+   bg: "media/파일.jpg"  →  그 프로젝트만 배경 이미지 적용
+   adminOnly: true  →  관리자 로그인 상태에서만 노출
+   link: "https://..."  →  영상 대신 외부 링크(새 창)로 연결
    맨 위에 있을수록 먼저 보입니다.                                       */
 window.WORKS = [
   /* ===== 강원 2024 동계청소년올림픽 ===== */
@@ -129,28 +132,55 @@ window.WORKS = [
     ]
   },
 
-  /* ===== 국가행사 홍보영상 (연도 최신순) ===== */
+  /* ===== 국가행사 홍보영상 (최신순) ===== */
   {
     category: "public",
     title: "국가행사 홍보영상",
-    year: "2023–2024",
-    role: "",
+    year: "2024–2026",
+    role: "기획 · 촬영 · 편집",
     desc: "지자체 축제와 공공기관 행사의 홍보영상 작업입니다.",
     videos: [
+      { title: "2026 어린이날 기념 주경기장 개방행사", youtube: "https://youtu.be/uRNrZLzVAsw" },
+      { title: "제72회 경기도체육대회 (광주)", youtube: "https://youtu.be/wZSd7RbfoUQ" },
+      { title: "2025 여주오곡나루축제", youtube: "https://youtu.be/av3_QcIb_ZY" },
+      { title: "2025 남원국제드론제전 with 로봇", youtube: "https://youtu.be/v658ks19Ink" },
+      { title: "화성 송산포도축제", youtube: "https://youtu.be/ODsutrwzXHA" },
+      { title: "제17회 품앗이공연예술축제", youtube: "https://youtu.be/a3dk94YZJdI" },
+      { title: "제55회 경기도 공예품대전", youtube: "https://youtu.be/T2fbbdQw8_E" },
+      { title: "제77회 충청남도민체육대회", youtube: "https://youtu.be/8nvzCqGk_LA" },
+      { title: "2025 기계체조 아시아선수권대회", youtube: "https://youtu.be/1n2OBeSB2AA" },
+      { title: "제71회 경기도체육대회 (2025 가평)", youtube: "https://youtu.be/1AMaM3Q9Izo" },
       { title: "2024 화성뱃놀이 축제", youtube: "https://www.youtube.com/watch?v=WSf0nPL4GYU" },
+      { title: "화성시 청년취업끝까지 지원센터", youtube: "https://www.youtube.com/watch?v=RHxJeAP6lZE" }
+    ]
+  },
+
+  /* ===== 모션그래픽 ===== */
+  {
+    category: "motion",
+    title: "모션그래픽 작업물",
+    year: "2023–2024",
+    role: "모션그래픽 · 편집",
+    desc: "모션그래픽을 활용한 축제·행사 홍보영상입니다.",
+    videos: [
+      { title: "2024 제1회 화성시 도농어울림 축제", youtube: "https://www.youtube.com/watch?v=w9luMwCm7aI" },
       { title: "2024 태백산 눈축제", youtube: "https://youtu.be/AfqE_tBMH4Y?si=6PE76aQhZfMPS_lD" },
-      { title: "화성시 청년취업끝까지 지원센터", youtube: "https://www.youtube.com/watch?v=RHxJeAP6lZE" },
+      { title: "2023 제14회 양평 용문산 산나물 축제", youtube: "https://www.youtube.com/watch?v=fGWsIQO-EEM" },
+      { title: "2023 제7회 대한민국 애완곤충경진대회", youtube: "https://www.youtube.com/watch?v=G4r5z0K679g" },
+      { title: "2023 용인 피크닉 페스티벌", youtube: "https://www.youtube.com/watch?v=upk9AmqpTjo" },
       { title: "2023 남원 세계드론제전", youtube: "https://youtu.be/lX4QGll9UOY?si=sI8kPVz76lZSj6Yd" }
     ]
   },
 
-  /* ===== 뉴미디어 · 유튜브 ===== */
+  /* ===== 뉴미디어 · 유튜브 (썸띵) ===== */
   {
     category: "directing",
     title: "썸띵 시즌 1",
     year: "2020",
     role: "팀 프로젝트 총괄 PD",
-    desc: "하트시그널, 나 혼자 산다, 러브캐처 등에서 착안해 여행과 접목한 유튜브 감성의 B급 소개팅 프로그램입니다. 자유도 높은 일반인 출연자의 참여와 CCTV 형식의 관찰카메라로 만든 예능입니다.",
+    bg: "media/something-bg.jpg",
+    collapseAfter: 6,
+    desc: "하트시그널, 나 혼자 산다, 러브캐처 등에서 착안해 여행과 접목한 유튜브 감성의 B급 소개팅 프로그램입니다. 각본·연출 하나 없이 오로지 출연자의 마음으로만 움직이는 초 리얼 소개팅. 6인의 청춘남녀가 3박 4일 함께 떠나는 로맨스 여행.",
     facts: [
       ["제작 기간", "5개월 · 콘텐츠 24편"],
       ["촬영", "3박 4일"],
@@ -159,13 +189,59 @@ window.WORKS = [
       ["조회수", "23만 회"]
     ],
     videos: [
-      { title: "썸띵 대표 영상", youtube: "https://www.youtube.com/watch?v=a1IFk-xZ4nA" },
+      { title: "사전 홍보영상 (모션그래픽)", youtube: "https://www.youtube.com/watch?v=L6wDKevFu1M" },
+      { title: "예고편 (티저)", youtube: "https://www.youtube.com/watch?v=E8wd4HWZp-Y" },
+      { title: "EP.1 이름도, 나이도, 직업도 묻지 마세요", youtube: "https://www.youtube.com/watch?v=a1IFk-xZ4nA" },
+      { title: "EP.2", youtube: "https://www.youtube.com/watch?v=dQZLH5qO_6Q" },
+      { title: "EP.3", youtube: "https://www.youtube.com/watch?v=jG9xfbZhMpU" },
+      { title: "EP.4", youtube: "https://www.youtube.com/watch?v=vioGsSLKsgU" },
+      { title: "EP.5", youtube: "https://www.youtube.com/watch?v=zYLFqFDNsS0" },
+      { title: "EP.6", youtube: "https://www.youtube.com/watch?v=XbyJy6O2iKI" },
+      { title: "EP.7", youtube: "https://www.youtube.com/watch?v=r8IZ46OGTTU" },
+      { title: "EP.8", youtube: "https://www.youtube.com/watch?v=IymU7XXHpIA" },
+      { title: "EP.9", youtube: "https://www.youtube.com/watch?v=ju7Uqb2Ci6w" },
+      { title: "EP.10", youtube: "https://www.youtube.com/watch?v=wdBTwhzTqSU" },
+      { title: "EP.11", youtube: "https://www.youtube.com/watch?v=iFCLF2uLxKs" },
+      { title: "EP.12", youtube: "https://www.youtube.com/watch?v=JD_MvVDBQOY" },
+      { title: "EP.13", youtube: "https://www.youtube.com/watch?v=JxEU3pmIY5E" },
+      { title: "EP.14", youtube: "https://www.youtube.com/watch?v=xPNQVTyqkDo" },
+      { title: "EP.15", youtube: "https://www.youtube.com/watch?v=AETPo48WNk0" },
+      { title: "EP.16", youtube: "https://www.youtube.com/watch?v=rBiJBtrEMJY" },
+      { title: "EP.17", youtube: "https://www.youtube.com/watch?v=ytzDh3lQvAs" },
+      { title: "EP.18", youtube: "https://www.youtube.com/watch?v=-Em3tv7OMkU" },
+      { title: "EP.19", youtube: "https://www.youtube.com/watch?v=qESt_lSEpXA" },
+      { title: "EP.20", youtube: "https://www.youtube.com/watch?v=GUhB43-w--4" },
       { title: "출연자 소개 1", youtube: "https://www.youtube.com/watch?v=zGerDN7TeBY" },
       { title: "출연자 소개 2", youtube: "https://www.youtube.com/watch?v=W2lqQdKK_PM" },
       { title: "출연자 소개 3", youtube: "https://www.youtube.com/watch?v=L8vN8x9_IMc" },
       { title: "출연자 소개 4", youtube: "https://www.youtube.com/watch?v=yYE__HXYiYM" },
       { title: "출연자 소개 5", youtube: "https://www.youtube.com/watch?v=FE7YXNXfpCc" },
       { title: "출연자 소개 6", youtube: "https://www.youtube.com/watch?v=tdavDWGSpII" }
+    ]
+  },
+
+  /* ===== 국가입찰 프로젝트 ===== */
+  {
+    category: "bid",
+    title: "국가입찰 프로젝트",
+    year: "",
+    role: "기획 · 촬영 · 편집",
+    desc: "국가지원 사업 소상공인 V커머스 홍보 콘텐츠 제작. 한국기술교육대학교와 함께 충남 중소상공인 20개 선별업체의 온라인 마케팅 콘텐츠를 진행했습니다. CF 활용 콘텐츠와 온라인 쇼핑몰 상세페이지 제작, 현장 스케치 촬영, 판매 제품의 디지털 이미지 및 디테일 촬영까지 담당했습니다.",
+    facts: [
+      ["규모", "소상공인 20개 업체"],
+      ["주관", "한국기술교육대학교 · 충남"],
+      ["범위", "CF · 상세페이지 · 현장스케치 · 제품촬영"]
+    ],
+    videos: [
+      { title: "프로젝트 메인 영상", youtube: "https://www.youtube.com/watch?v=6NyvsCUjVLU" },
+      { title: "영상명함 1", youtube: "https://www.youtube.com/watch?v=fi8Xrsl4KgU" },
+      { title: "영상명함 2", youtube: "https://www.youtube.com/watch?v=Cap6WczHeR4" },
+      { title: "영상명함 3", youtube: "https://www.youtube.com/watch?v=_33eNo6QNo8" },
+      { title: "영상명함 4", youtube: "https://www.youtube.com/watch?v=-hOc-rR5Ffg" },
+      { title: "8090 테레비 선전 1", youtube: "https://www.youtube.com/watch?v=PTtjD1iqhzY" },
+      { title: "8090 테레비 선전 2", youtube: "https://www.youtube.com/watch?v=shQtcoTS1Ew" },
+      { title: "8090 테레비 선전 3", youtube: "https://www.youtube.com/watch?v=ViDIjAGmO4c" },
+      { title: "8090 테레비 선전 4", youtube: "https://www.youtube.com/watch?v=yrlD0uVZMVk" }
     ]
   },
 
@@ -179,11 +255,14 @@ window.WORKS = [
       { title: "[하콩] 나한테 왜그래ㅠㅠ (feat.최군x케이x이찬이)", youtube: "https://www.youtube.com/watch?v=iohOTB1xEN0" },
       { title: "[하콩] 내 한잔했다", youtube: "https://www.youtube.com/watch?v=ufMLGCNioms" },
       { title: "편집 영상 3", youtube: "https://www.youtube.com/watch?v=Ajr4MAp0X9w" },
-      { title: "편집 영상 4", youtube: "https://www.youtube.com/watch?v=5Gq7c_SAVZY" }
+      { title: "편집 영상 4", youtube: "https://www.youtube.com/watch?v=5Gq7c_SAVZY" },
+      { title: "편집 영상 5", youtube: "https://www.youtube.com/watch?v=gsuxWoTQfKY" },
+      { title: "편집 영상 6", youtube: "https://www.youtube.com/watch?v=7Yc2Ax_TGPs" },
+      { title: "편집 영상 7", youtube: "https://www.youtube.com/watch?v=6r_J0i3x24o" }
     ]
   },
 
-  /* ===== 사업체 홍보영상 ===== */
+  /* ===== 사업체 홍보 ===== */
   {
     category: "business",
     title: "부동산 유튜브 홍보영상",
@@ -204,23 +283,23 @@ window.WORKS = [
       { title: "뷰티 홍보영상 3", youtube: "https://www.youtube.com/watch?v=EW69hibCFT4" }
     ]
   },
-  { category: "business", title: "드레스쇼 업체 홍보영상", year: "", role: "",
-    videos: [{ title: "홍보영상", youtube: "https://www.youtube.com/watch?v=HHGOPqzA5Yg" }] },
-  { category: "business", title: "지금,보고싶다", year: "", role: "업체 홍보영상",
-    videos: [{ title: "홍보영상", youtube: "https://www.youtube.com/watch?v=S8ja0Vuxcow" }] },
-  { category: "business", title: "마녀족발", year: "", role: "업체 홍보영상",
-    videos: [{ title: "홍보영상", youtube: "https://www.youtube.com/watch?v=zvSE_HbvSJM" }] },
-  { category: "business", title: "이자와", year: "", role: "업체 홍보영상",
-    videos: [{ title: "홍보영상", youtube: "https://www.youtube.com/watch?v=GBJs06w2J7c" }] },
-  { category: "business", title: "심야식당", year: "", role: "업체 홍보영상",
-    videos: [{ title: "홍보영상", youtube: "https://www.youtube.com/watch?v=vgEPsPN-H3c" }] },
-  { category: "business", title: "히든코드", year: "", role: "업체 홍보영상",
-    videos: [{ title: "홍보영상", youtube: "https://www.youtube.com/watch?v=52-F4kFl6q0" }] },
-  { category: "business", title: "클럽 크리스마스 파티", year: "", role: "업체 홍보영상",
-    videos: [{ title: "파티 영상", youtube: "https://www.youtube.com/watch?v=7DBRBynTr-g" }] },
-  { category: "business", title: "클럽 밤밤 스클룩 파티", year: "", role: "업체 홍보영상",
-    videos: [{ title: "파티 영상", youtube: "https://www.youtube.com/watch?v=wk8MJ8L1gKs" }] },
-
+  {
+    category: "business",
+    title: "업체 홍보영상",
+    year: "", role: "",
+    desc: "다양한 매장·업체의 홍보영상입니다.",
+    videos: [
+      { title: "드레스쇼", youtube: "https://www.youtube.com/watch?v=HHGOPqzA5Yg" },
+      { title: "지금, 보고싶다", youtube: "https://www.youtube.com/watch?v=S8ja0Vuxcow" },
+      { title: "마녀족발", youtube: "https://www.youtube.com/watch?v=zvSE_HbvSJM" },
+      { title: "이자와", youtube: "https://www.youtube.com/watch?v=GBJs06w2J7c" },
+      { title: "심야식당", youtube: "https://www.youtube.com/watch?v=vgEPsPN-H3c" },
+      { title: "히든코드", youtube: "https://www.youtube.com/watch?v=52-F4kFl6q0" },
+      { title: "클럽 크리스마스 파티", youtube: "https://www.youtube.com/watch?v=7DBRBynTr-g" },
+      { title: "클럽 밤밤 스클룩 파티", youtube: "https://www.youtube.com/watch?v=wk8MJ8L1gKs" },
+      { title: "클럽 크리스마스 파티", youtube: "https://www.youtube.com/watch?v=v2OHF10PqVA" }
+    ]
+  },
 
   /* ===== 웨딩 ===== */
   {
@@ -232,27 +311,37 @@ window.WORKS = [
     videos: [{ title: "웨딩 영상", youtube: "https://www.youtube.com/watch?v=OmbCne7yfk4" }]
   },
 
-  /* ===== 링크가 없어 지금은 숨겨진 작업 =====
-     링크를 넣으면 사이트에 나타납니다.                        */
+  /* ===== 사진 및 디자인 (관리자 로그인 시에만 노출) ===== */
+  {
+    category: "design",
+    adminOnly: true,
+    title: "사진 및 디자인",
+    year: "", role: "",
+    desc: "사진 촬영과 디자인 작업물은 블로그에서 보실 수 있습니다.",
+    link: "https://jeuner90.tistory.com/",
+    linkLabel: "사진·디자인 블로그",
+    videos: []
+  },
+
+  /* ===== 링크가 없어 숨겨진 작업 (링크를 넣으면 나타납니다) ===== */
   { category: "public", title: "제21회 서산해미읍성축제", year: "2024", role: "",
     videos: [{ title: "홍보영상", youtube: "" }, { title: "미디어보드 홍보영상", youtube: "" }] },
   { category: "public", title: "2024 화성시 정조 효 문화제 홍보영상", year: "2024", role: "",
     videos: [{ title: "홍보영상", youtube: "" }] },
-  { category: "public", title: "제1회 화성시 도농어울림 축제 홍보영상", year: "", role: "",
-    videos: [{ title: "홍보영상", youtube: "" }] },
-  { category: "public", title: "용인시 피크닉 페스티벌 홍보영상", year: "", role: "",
-    videos: [{ title: "모바일 카트라이더 대회 홍보영상", youtube: "" }] },
   { category: "public", title: "충남 자치경찰 「도민의 목소리」", year: "", role: "",
     videos: [{ title: "홍보영상", youtube: "" }] },
   { category: "public", title: "충남교육청 진로진학상담센터 홍보영상", year: "", role: "",
-    videos: [{ title: "홍보영상", youtube: "" }] },
+    videos: [{ title: "홍보영상", youtube: "" }] }
 ];
 
 window.CATEGORIES = {
   gangwon: "강원 2024",
   public: "국가행사 홍보",
+  motion: "모션그래픽",
   directing: "뉴미디어 · 유튜브",
-  edit: "유튜브 편집",
+  bid: "국가입찰 프로젝트",
+  edit: "유명 유튜버 편집",
   business: "사업체 홍보",
-  wedding: "웨딩"
+  wedding: "웨딩",
+  design: "사진 및 디자인"
 };

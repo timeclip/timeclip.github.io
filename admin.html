@@ -655,13 +655,13 @@ $('gForm').addEventListener('submit',async e=>{
       L.n++;if(L.n>=5)L.until=Date.now()+Math.min(60,5*Math.pow(2,L.n-5))*60000;store.set(LOCK,JSON.stringify(L));
       $('gPw').value='';return gmsg('아이디 또는 비밀번호가 맞지 않아요.'+(L.n>=3&&L.n<5?' ('+(5-L.n)+'번 더 틀리면 잠깐 잠겨요)':''));
     }
-    store.del(LOCK);$('gPw').value='';$('gate').remove();$('app').hidden=false;startApp();
+    store.del(LOCK);try{localStorage.setItem('timeclip-admin','1')}catch(_){}$('gPw').value='';$('gate').remove();$('app').hidden=false;startApp();
   }catch(err){gmsg('로그인 중 오류가 났어요. 페이지를 새로 고침해 주세요.')}
   finally{const b=$('gBtn');if(b)b.disabled=false}
 });
 if(/[?&]timeout/.test(location.search))gmsg('30분 동안 사용하지 않아 자동으로 로그아웃됐어요.',true);
 store.del('timeclip-gh-token');
-const out=q=>{if(dirty)store.set('timeclip-draft',JSON.stringify(st));dirty=false;TOKEN='';location.replace(location.pathname+(q||''))};
+const out=q=>{if(dirty)store.set('timeclip-draft',JSON.stringify(st));dirty=false;TOKEN='';try{localStorage.removeItem('timeclip-admin')}catch(_){}location.replace(location.pathname+(q||''))};
 $('logoutBtn').addEventListener('click',()=>out(''));
 let idleT;const bump=()=>{clearTimeout(idleT);idleT=setTimeout(()=>out('?timeout=1'),30*60000)};
 

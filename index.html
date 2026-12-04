@@ -249,6 +249,18 @@ h2{font:600 clamp(32px,4vw,48px)/1.08 var(--disp);letter-spacing:-.02em;margin:0
 .facts dt{color:var(--mute);white-space:nowrap}
 .facts dd{margin:0}
 .strip{grid-column:1/-1;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:24px 16px}
+.more{grid-column:1/-1}
+.more .strip{margin-top:4px}
+.morebtn{grid-column:1/-1;justify-self:start;margin-top:8px;padding:9px 2px;background:none;border:0;color:var(--mute);font:inherit;font-size:15px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;min-height:44px}
+.morebtn:hover{color:var(--ink)}
+.morebtn b{font-weight:600;color:var(--rec);font-family:var(--mono);font-size:14px}
+.proj.hasbg{background-position:center;background-size:cover;border-top:0;border-radius:16px;padding:clamp(22px,3vw,40px);margin-top:16px}
+.proj.hasbg .pd,.proj.hasbg .pr{color:#efe9f2}
+.proj.hasbg .cat{border-color:color-mix(in srgb,#fff 28%,transparent)}
+.linkcard .linkfr{display:grid;place-items:center;background:linear-gradient(150deg,#1d1722,#120f16);text-decoration:none}
+.linkfr .linklbl{font:600 clamp(16px,2vw,20px)/1.2 var(--disp);color:var(--ink);letter-spacing:-.01em;text-align:center;padding:0 16px}
+.btn.out{align-self:start;margin-top:4px}
+.yr.adm{color:var(--rec);border:1px solid color-mix(in srgb,var(--rec) 45%,transparent);border-radius:999px;padding:1px 10px;font-family:var(--text);font-size:13px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:36px 20px;padding-block:40px;border-top:1px solid var(--line)}
 .cards:first-child{border-top:0;padding-top:0}
 .tile{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer}
@@ -432,8 +444,11 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserv
 else{showAt(0);const phObs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){phObs.disconnect();runPH()}},{threshold:.4});phObs.observe($('area'))}
 
 /* 작업 목록 */
+const isAdmin=(()=>{try{return localStorage.getItem('timeclip-admin')==='1'}catch(e){return false}})();
 const showEmpty=S.showEmptySlots!==false;
 const vids=w=>(w.videos||[]).map(v=>Object.assign({},v,{p:parse(v.youtube)})).filter(v=>v.p||showEmpty);
+const vis=w=>(!w.adminOnly||isAdmin);
+const shown=w=>w.link?1:vids(w).length;
 function tile(v,title,sub,lead){
   const t='<span class="tt">'+esc(title)+'</span>'+(sub?'<span class="tm">'+esc(sub)+'</span>':'');
   if(!v.p)return '<div class="tile off'+(lead?' lead':'')+'"><span class="fr slate"><span class="pl" aria-hidden="true"></span><span class="sl">링크 등록 전</span></span>'+t+'</div>';
@@ -442,28 +457,47 @@ function tile(v,title,sub,lead){
 }
 let cur='all';
 function renderFilters(){
-  const count=k=>W.filter(w=>k==='all'||w.category===k).reduce((a,w)=>a+vids(w).length,0);
+  const count=k=>W.filter(w=>(k==='all'||w.category===k)&&vis(w)).reduce((a,w)=>a+shown(w),0);
   $('filters').innerHTML=[['all','전체'],...Object.entries(CAT)].filter(([k])=>count(k)).map(([k,l])=>
     '<button type="button" class="chip" data-k="'+esc(k)+'" aria-pressed="'+(k===cur)+'">'+esc(l)+'<span>'+count(k)+'</span></button>').join('');
 }
+function linkCard(w){
+  return '<article class="proj linkcard"><div class="pinfo"><p class="pm"><span class="cat">'+esc(CAT[w.category]||'')+'</span>'+(w.adminOnly?'<span class="yr adm">관리자 전용</span>':'')+'</p>'
+    +'<h3>'+esc(w.title)+'</h3>'+(w.desc?'<p class="pd">'+esc(w.desc)+'</p>':'')
+    +'<a class="btn out" href="'+esc(w.link)+'" target="_blank" rel="noopener">'+esc(w.linkLabel||'바로가기')+' ↗</a></div>'
+    +'<div class="plead"><a class="fr linkfr" href="'+esc(w.link)+'" target="_blank" rel="noopener" aria-label="'+esc(w.title)+'"><span class="linklbl">'+esc(w.linkLabel||w.title)+' ↗</span></a></div></article>';
+}
+let gid=0;
 function renderWorks(){
-  let h='',buf=[];
+  let h='',buf=[];gid=0;
   const flush=()=>{if(buf.length){h+='<div class="cards">'+buf.join('')+'</div>';buf=[]}};
   const order=Object.keys(CAT),rank=w=>{const r=order.indexOf(w.category);return r<0?order.length:r};
   const sorted=W.map((w,i)=>[w,i]).sort((a,b)=>rank(a[0])-rank(b[0])||a[1]-b[1]).map(x=>x[0]);
   for(const w of sorted){
     if(cur!=='all'&&w.category!==cur)continue;
+    if(!vis(w))continue;
+    if(w.link){flush();h+=linkCard(w);continue}
     const v=vids(w);if(!v.length)continue;
     if(v.length===1&&!w.feature){buf.push(tile(v[0],w.title,[w.year,w.role||CAT[w.category]].filter(Boolean).join(' · ')));continue}
     flush();
     const facts=(w.facts||[]).map(f=>'<dt>'+esc(f[0])+'</dt><dd>'+esc(f[1])+'</dd>').join('');
-    h+='<article class="proj"><div class="pinfo"><p class="pm"><span class="cat">'+esc(CAT[w.category]||'')+'</span>'+(w.year?'<span class="yr">'+esc(w.year)+'</span>':'')+'</p>'
+    const cls=w.bg?'proj hasbg':'proj';
+    const style=w.bg?' style="background-image:linear-gradient(rgba(14,11,17,.80),rgba(14,11,17,.88)),url('+esc(w.bg)+')"':'';
+    h+='<article class="'+cls+'"'+style+'><div class="pinfo"><p class="pm"><span class="cat">'+esc(CAT[w.category]||'')+'</span>'+(w.year?'<span class="yr">'+esc(w.year)+'</span>':'')+'</p>'
       +'<h3>'+esc(w.title)+'</h3>'+(w.role?'<p class="pr">'+esc(w.role)+'</p>':'')+(w.desc?'<p class="pd">'+esc(w.desc)+'</p>':'')
       +(facts?'<dl class="facts">'+facts+'</dl>':'')+'</div>'
       +'<div class="plead">'+tile(v[0],v[0].title,'',true)+'</div>';
-    const rest=v.slice(1),tiles=rest.map(x=>tile(x,x.title,'')).join('');
-    if(rest.length&&rest.length<=2)h+='<div class="mini">'+tiles+'</div>';
-    else if(rest.length){const n=rest.length===3||rest.length%3===0?3:4;h+='<div class="strip" style="--n:'+n+'">'+tiles+'</div>'}
+    const rest=v.slice(1);
+    const cap=(typeof w.collapseAfter==='number'&&w.collapseAfter>=1)?Math.max(0,w.collapseAfter-1):rest.length;
+    const visibleR=rest.slice(0,cap),hiddenR=rest.slice(cap);
+    const n=rest.length===3||rest.length%3===0?3:4;
+    const strip=arr=>'<div class="strip" style="--n:'+n+'">'+arr.map(x=>tile(x,x.title,'')).join('')+'</div>';
+    if(rest.length){
+      if(visibleR.length&&visibleR.length<=2&&!hiddenR.length)h+='<div class="mini">'+visibleR.map(x=>tile(x,x.title,'')).join('')+'</div>';
+      else if(visibleR.length)h+=strip(visibleR);
+      if(hiddenR.length){gid++;h+='<div class="more" id="more'+gid+'" hidden>'+strip(hiddenR)+'</div>'
+        +'<button type="button" class="morebtn" data-more="more'+gid+'" aria-expanded="false"><span class="mt">더보기</span> <b>+'+hiddenR.length+'</b></button>';}
+    }
     h+='</article>';
   }
   flush();
@@ -493,7 +527,11 @@ function play(src,title){
   $('dnote').hidden=!(location.protocol==='file:'&&p.type!=='file');
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
 }
-$('list').addEventListener('click',e=>{const b=e.target.closest('button.tile');if(b)play(b.dataset.src,b.dataset.t)});
+$('list').addEventListener('click',e=>{
+  const mb=e.target.closest('.morebtn');
+  if(mb){const box=document.getElementById(mb.dataset.more);const open=box.hidden;box.hidden=!open;mb.setAttribute('aria-expanded',String(open));mb.querySelector('.mt').textContent=open?'접기':'더보기';mb.querySelector('b').textContent=open?'−':'+'+box.querySelectorAll('.tile').length;return;}
+  const b=e.target.closest('button.tile');if(b)play(b.dataset.src,b.dataset.t);
+});
 if(parse(S.showreel)){$('reelBtn').hidden=false;$('reelBtn').addEventListener('click',()=>play(S.showreel,'쇼릴'))}
 const closeDlg=()=>{if(dlg.open)dlg.close()};
 $('dx').addEventListener('click',closeDlg);
