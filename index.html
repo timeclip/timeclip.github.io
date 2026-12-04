@@ -426,7 +426,7 @@ if(S.profilePhoto){
   $('finfo').innerHTML=lines.map(l=>'<p>'+l+'</p>').join('');
   const links=[[S.instagram,'instagram','인스타그램',true],[S.youtube,'play','유튜브 채널'],[S.kakao,'chat','카카오톡 오픈채팅'],[S.settingsUrl||'admin.html','gear','홈페이지 설정',true]];
   $('fic').innerHTML=links.filter(l=>l[0]||l[3]).map(l=>l[0]
-    ?'<a href="'+esc(l[0])+'" target="_blank" rel="noopener" aria-label="'+l[2]+'" title="'+l[2]+'">'+svg(l[1])+'</a>'
+    ?'<a href="'+esc(l[0])+'"'+(l[1]==='gear'?'':' target="_blank" rel="noopener"')+' aria-label="'+l[2]+'" title="'+l[2]+'">'+svg(l[1])+'</a>'
     :'<a class="off" aria-disabled="true" title="'+l[2]+' 링크를 content.js에 넣어주세요" aria-label="'+l[2]+' (링크 미등록)">'+svg(l[1])+'</a>').join('');
 }
 
