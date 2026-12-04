@@ -210,13 +210,17 @@ window.WORKS = [
       { title: "EP.17", youtube: "https://www.youtube.com/watch?v=ytzDh3lQvAs" },
       { title: "EP.18", youtube: "https://www.youtube.com/watch?v=-Em3tv7OMkU" },
       { title: "EP.19", youtube: "https://www.youtube.com/watch?v=qESt_lSEpXA" },
-      { title: "EP.20", youtube: "https://www.youtube.com/watch?v=GUhB43-w--4" },
-      { title: "출연자 소개 1", youtube: "https://www.youtube.com/watch?v=zGerDN7TeBY" },
-      { title: "출연자 소개 2", youtube: "https://www.youtube.com/watch?v=W2lqQdKK_PM" },
-      { title: "출연자 소개 3", youtube: "https://www.youtube.com/watch?v=L8vN8x9_IMc" },
-      { title: "출연자 소개 4", youtube: "https://www.youtube.com/watch?v=yYE__HXYiYM" },
-      { title: "출연자 소개 5", youtube: "https://www.youtube.com/watch?v=FE7YXNXfpCc" },
-      { title: "출연자 소개 6", youtube: "https://www.youtube.com/watch?v=tdavDWGSpII" }
+      { title: "EP.20", youtube: "https://www.youtube.com/watch?v=GUhB43-w--4" }
+    ],
+    groups: [
+      { title: "출연자 소개", cols: 3, videos: [
+        { title: "출연자 소개 1", youtube: "https://www.youtube.com/watch?v=zGerDN7TeBY" },
+        { title: "출연자 소개 2", youtube: "https://www.youtube.com/watch?v=W2lqQdKK_PM" },
+        { title: "출연자 소개 3", youtube: "https://www.youtube.com/watch?v=L8vN8x9_IMc" },
+        { title: "출연자 소개 4", youtube: "https://www.youtube.com/watch?v=yYE__HXYiYM" },
+        { title: "출연자 소개 5", youtube: "https://www.youtube.com/watch?v=FE7YXNXfpCc" },
+        { title: "출연자 소개 6", youtube: "https://www.youtube.com/watch?v=tdavDWGSpII" }
+      ] }
     ]
   },
 
