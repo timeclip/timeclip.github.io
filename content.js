@@ -167,7 +167,7 @@ window.WORKS = [
   {
     "category": "gangwon",
     "title": "강원 2024 동계청소년올림픽",
-    "year": "2023–2024",
+    "year": "",
     "role": "촬영 · 편집",
     "desc": "대회 개최를 앞두고 진행된 다양한 홍보 콘텐츠 제작에 참여했습니다. 마케팅 영상과 K-Culture FESTIVAL 현장 스케치, 사전 홍보영상, 홍보대사 응원 인터뷰를 촬영하고 편집했습니다.",
     "videos": [
@@ -204,7 +204,7 @@ window.WORKS = [
   {
     "category": "public",
     "title": "국가행사 홍보영상",
-    "year": "2024–2026",
+    "year": "",
     "role": "기획 · 촬영 · 편집",
     "desc": "지자체 축제와 공공기관 행사의 홍보영상 작업입니다.",
     "videos": [
@@ -261,7 +261,7 @@ window.WORKS = [
   {
     "category": "motion",
     "title": "모션그래픽 작업물",
-    "year": "2023–2024",
+    "year": "",
     "role": "모션그래픽 · 편집",
     "desc": "모션그래픽을 활용한 축제·행사 홍보영상입니다.",
     "videos": [
