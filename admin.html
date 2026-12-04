@@ -193,7 +193,7 @@ table.perm .y{color:var(--ok)}table.perm .n{color:var(--dim)}
 </div>
 
 <script src="admin-auth.js"></script>
-<script src="content.js"></script>
+<script>document.write('<script src="content.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 if(window.top!==window.self&&/\.github\.io$/.test(location.hostname)){document.documentElement.innerHTML=''}
 {

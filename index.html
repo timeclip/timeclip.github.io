@@ -351,7 +351,7 @@ dialog::backdrop{background:rgba(0,0,0,.86)}
   <div class="dbar"><p id="dt"></p><div class="dact"><a class="btn" id="dyt" href="#" target="_blank" rel="noopener">유튜브에서 보기</a><button class="btn" id="dx" type="button">닫기</button></div></div>
 </dialog>
 
-<script src="content.js"></script>
+<script>document.write('<script src="content.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 /* 관리자 페이지 미리보기: 저장 전 수정본을 이 브라우저에서만 보여줌 */
 try{if(/[?&]preview\b/.test(location.search)){const d=JSON.parse(localStorage.getItem('timeclip-draft')||'null');if(d)for(const k of ['SITE','HIGHLIGHTS','CAREER','SKILLS','WORKS','CATEGORIES'])if(d[k])window[k]=d[k];window.__PREVIEW=!!d}}catch(e){}
