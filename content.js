@@ -111,41 +111,38 @@ window.SKILLS = [
    영상이 하나여도 설명과 함께 크게 보여주려면 feature: true 를 넣으세요.
    맨 위에 있을수록 먼저 보입니다.                                       */
 window.WORKS = [
-  /* ===== 국가행사 홍보영상 ===== */
+  /* ===== 강원 2024 동계청소년올림픽 ===== */
   {
-    category: "public",
-    title: "강원 2024 동계청소년올림픽 홍보영상",
+    category: "gangwon",
+    title: "강원 2024 동계청소년올림픽",
     year: "2023–2024",
     role: "촬영 · 편집",
-    desc: "대회 개최를 앞두고 진행된 다양한 홍보 콘텐츠 제작에 참여했습니다. 마케팅 영상과 K-Culture FESTIVAL 현장 스케치, 사전 홍보영상을 촬영하고 편집했습니다.",
+    desc: "대회 개최를 앞두고 진행된 다양한 홍보 콘텐츠 제작에 참여했습니다. 마케팅 영상과 K-Culture FESTIVAL 현장 스케치, 사전 홍보영상, 홍보대사 응원 인터뷰를 촬영하고 편집했습니다.",
     videos: [
       { title: "마케팅 영상", youtube: "https://www.youtube.com/watch?v=d4n8vWn_5pg" },
       { title: "K-Culture FESTIVAL in 강릉", youtube: "https://www.youtube.com/watch?v=o3pDAEmwe6M" },
-      { title: "K-Culture FESTIVAL in 평창", youtube: "https://www.youtube.com/watch?v=KZJ_9ueos_8" }
+      { title: "K-Culture FESTIVAL in 평창", youtube: "https://www.youtube.com/watch?v=KZJ_9ueos_8" },
+      { title: "김연아 홍보대사 인터뷰", youtube: "https://www.youtube.com/watch?v=hd7C6B13xuk" },
+      { title: "김세정 홍보대사 인터뷰", youtube: "https://youtu.be/EkobPJRngFw?si=5LhF4Frv-y-899ff" },
+      { title: "츠키 홍보대사 인터뷰", youtube: "https://www.youtube.com/watch?v=s8_-UMBtpyk" },
+      { title: "나나 홍보대사 인터뷰", youtube: "https://www.youtube.com/watch?v=KvEP6AD5VHA" }
     ]
   },
+
+  /* ===== 국가행사 홍보영상 (연도 최신순) ===== */
   {
     category: "public",
-    title: "강원 2024 동계청소년올림픽 홍보대사 인터뷰",
+    title: "국가행사 홍보영상",
     year: "2023–2024",
-    role: "인터뷰 촬영 · 편집",
-    desc: "대회 홍보대사들의 응원 인터뷰를 촬영하고 편집했습니다.",
+    role: "",
+    desc: "지자체 축제와 공공기관 행사의 홍보영상 작업입니다.",
     videos: [
-      { title: "김연아 홍보대사", youtube: "https://www.youtube.com/watch?v=hd7C6B13xuk" },
-      { title: "김세정 홍보대사", youtube: "https://youtu.be/EkobPJRngFw?si=5LhF4Frv-y-899ff" },
-      { title: "츠키 홍보대사", youtube: "https://www.youtube.com/watch?v=s8_-UMBtpyk" },
-      { title: "나나 홍보대사", youtube: "https://www.youtube.com/watch?v=KvEP6AD5VHA" }
+      { title: "2024 화성뱃놀이 축제", youtube: "https://www.youtube.com/watch?v=WSf0nPL4GYU" },
+      { title: "2024 태백산 눈축제", youtube: "https://youtu.be/AfqE_tBMH4Y?si=6PE76aQhZfMPS_lD" },
+      { title: "화성시 청년취업끝까지 지원센터", youtube: "https://www.youtube.com/watch?v=RHxJeAP6lZE" },
+      { title: "2023 남원 세계드론제전", youtube: "https://youtu.be/lX4QGll9UOY?si=sI8kPVz76lZSj6Yd" }
     ]
   },
-  /* 연도 최신순 */
-  { category: "public", title: "2024 화성뱃놀이 축제", year: "2024", role: "",
-    videos: [{ title: "홍보영상", youtube: "https://www.youtube.com/watch?v=WSf0nPL4GYU" }] },
-  { category: "public", title: "2024 태백산 눈축제", year: "2024", role: "",
-    videos: [{ title: "홍보영상", youtube: "https://youtu.be/AfqE_tBMH4Y?si=6PE76aQhZfMPS_lD" }] },
-  { category: "public", title: "화성시 청년취업끝까지 지원센터", year: "", role: "",
-    videos: [{ title: "홍보영상", youtube: "https://www.youtube.com/watch?v=RHxJeAP6lZE" }] },
-  { category: "public", title: "2023 남원 세계드론제전", year: "2023", role: "",
-    videos: [{ title: "홍보영상", youtube: "https://youtu.be/lX4QGll9UOY?si=sI8kPVz76lZSj6Yd" }] },
 
   /* ===== 뉴미디어 · 유튜브 ===== */
   {
@@ -252,6 +249,7 @@ window.WORKS = [
 ];
 
 window.CATEGORIES = {
+  gangwon: "강원 2024",
   public: "국가행사 홍보",
   directing: "뉴미디어 · 유튜브",
   edit: "유튜브 편집",
