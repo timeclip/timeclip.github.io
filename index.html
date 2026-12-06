@@ -26,15 +26,15 @@
 <meta name="twitter:image" content="https://timeclip.github.io/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Inter+Tight:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE  hushed, cinematic: a director's reel seen in a dark edit suite
-   IDEA   an editing timeline (NLE sequence): career as clips on tracks, works as clips to play
-   PICTURE the hero sequence: V2/V1 clips from 2013 to now, an audio waveform, a red playhead that runs to today
-   COLOUR near-black ground, warm off-white ink, graphite panels, one tally-light red for the playhead
-   TYPE   Inter Tight for the wordmark and headings, IBM Plex Sans KR for Korean text, JetBrains Mono for timecode only
-   LAYOUT wordmark across the top with intro at its right, the sequence full width beneath; stacks under 760px */
-:root{color-scheme:dark;--bg:#0b0b0c;--panel:#141416;--panel2:#1b1b1e;--line:#26262a;--ink:#ecebe6;--mute:#9a9893;--dim:#5b5a56;--rec:#e5372b;--disp:"Inter Tight","IBM Plex Sans KR",system-ui,sans-serif;--text:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+/* VOICE  cinematic: a director's reel projected in a grading suite
+   IDEA   a film screening — projector glow, grain, letterboxed title card, work as a festival program
+   PICTURE the TIMECLIP title card lit by a soft projector beam; the career sequence as a timeline
+   COLOUR deep graded black, warm projected-white ink, graphite panels, warm light glow, tally red used only as a live/active mark
+   TYPE   Archivo (wide grotesque) for the wordmark and headings, IBM Plex Sans KR for Korean body, JetBrains Mono for timecode only
+   LAYOUT title card hero; full-width sequence; program grid beneath; stacks under 760px */
+:root{color-scheme:dark;--bg:#08090c;--panel:#101217;--panel2:#171a20;--line:#24272e;--ink:#ece7dd;--mute:#9a978f;--dim:#5a5852;--rec:#ff4438;--glow:#ead9b0;--disp:"Archivo","IBM Plex Sans KR",system-ui,sans-serif;--text:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased;word-break:keep-all}
@@ -42,14 +42,16 @@ a{color:inherit}
 img{max-width:100%;display:block}
 button{font:inherit;color:inherit}
 [hidden]{display:none!important}
-:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
 .band{padding-block:clamp(48px,7vw,112px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1240px;margin-inline:auto}
-h2{font:600 clamp(32px,4vw,48px)/1.08 var(--disp);letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font:700 clamp(34px,4.4vw,54px)/1.04 var(--disp);letter-spacing:-.02em;margin:0;text-wrap:balance}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.045;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<div class="grain" aria-hidden="true"></div>
 
 <style>
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px;padding-inline:max(5vw,16px);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -68,26 +70,37 @@ h2{font:600 clamp(32px,4vw,48px)/1.08 var(--disp);letter-spacing:-.02em;margin:0
 </header>
 
 <style>
-.hero{position:relative;overflow:hidden;padding-top:clamp(40px,6vw,88px);padding-bottom:clamp(48px,6vw,96px)}
+.hero{position:relative;overflow:hidden;padding-top:clamp(52px,7vw,104px);padding-bottom:clamp(48px,6vw,96px)}
 .hv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.2;pointer-events:none}
-.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+/* projector beam: a soft warm light cast from upper-left across the title */
+.beam{position:absolute;left:-12%;top:-30%;width:72%;height:150%;z-index:0;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--glow) 24%,transparent),transparent 70%);filter:blur(26px);opacity:.62;animation:beamin 2.6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes beamin{from{opacity:0;transform:translateX(-4%) scale(.96)}}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:42%;z-index:0;background:linear-gradient(transparent,var(--bg));pointer-events:none}
 .hero .wrap{position:relative;z-index:1}
-.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,360px);gap:32px clamp(32px,4vw,64px);align-items:end}
+/* letterbox mat + frame line above the title card */
+.frameline{display:flex;align-items:center;gap:16px;margin:0 0 clamp(20px,3vw,34px);color:var(--dim)}
+.frameline .rule{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line) 20%,var(--line) 80%,transparent)}
+.frameline .tc{font:500 12.5px/1 var(--mono);letter-spacing:.08em;color:var(--mute);white-space:nowrap}
+@media (max-width:620px){.frameline .tc:last-child{display:none}}
+.frameline .tally{width:7px;height:7px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,360px);gap:clamp(24px,3vw,40px) clamp(32px,4vw,64px);align-items:end}
 .markbox{container-type:inline-size}
-.mark{font:700 clamp(48px,12vw,188px)/.86 var(--disp);letter-spacing:-.045em;margin:0;white-space:nowrap}
-@supports (font-size:1cqi){.mark{font-size:clamp(44px,21.5cqi,188px)}}
+.mark{font:800 clamp(48px,12vw,196px)/.84 var(--disp);letter-spacing:-.05em;margin:0;white-space:nowrap;text-shadow:0 1px 60px color-mix(in srgb,var(--glow) 14%,transparent)}
+@supports (font-size:1cqi){.mark{font-size:clamp(44px,22cqi,196px)}}
 .who{margin:0 0 10px;font-size:17px;color:var(--mute)}
-.who b{display:block;color:var(--ink);font:600 22px/1.3 var(--disp);letter-spacing:-.01em}
+.who b{display:block;color:var(--ink);font:700 23px/1.3 var(--disp);letter-spacing:-.01em}
 .intro{margin:0 0 22px;color:var(--ink)}
 .cta{display:flex;flex-wrap:wrap;gap:8px}
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:15px;text-decoration:none;cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:15px;text-decoration:none;cursor:pointer;transition:border-color .2s,background .2s}
 .btn:hover{border-color:var(--mute)}
 .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 .btn.pri::before{content:"";width:0;height:0;border-left:9px solid currentColor;border-block:5.5px solid transparent}
 @media (max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="hero band" id="top">
+  <span class="beam" aria-hidden="true"></span>
   <div class="wrap">
+    <p class="frameline" aria-hidden="true"><span class="tally" aria-hidden="true"></span><span class="tc">REC · 2016—2026</span><span class="rule"></span><span class="tc">SCENE 01 · DIRECTOR'S REEL</span></p>
     <div class="hgrid">
       <div class="markbox"><h1 class="mark" id="mark">TIMECLIP</h1></div>
       <div>
@@ -340,18 +353,32 @@ h2{font:600 clamp(32px,4vw,48px)/1.08 var(--disp);letter-spacing:-.02em;margin:0
 
 <style>
 dialog{width:min(1120px,94vw);max-width:none;padding:0;border:0;background:transparent;color:var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.86)}
-.dvid{aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+dialog::backdrop{background:rgba(0,0,0,.9)}
+.dstage{position:relative}
+.dvid{aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(0,0,0,.6)}
 .dvid iframe,.dvid video{width:100%;height:100%;border:0;display:block}
-.dbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:12px}
-.dbar p{margin:0;font-size:16px}
+/* lightbox prev/next: step through the videos of one project */
+.dnav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);background:color-mix(in srgb,#000 55%,transparent);color:var(--ink);cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .18s,border-color .18s,opacity .18s}
+.dnav:hover{background:var(--rec);border-color:var(--rec);color:#fff}
+.dnav.prev{left:-8px}
+.dnav.next{right:-8px}
+.dnav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:620px){.dnav.prev{left:6px}.dnav.next{right:6px}.dnav{width:44px;height:44px}}
+.dbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:14px}
+.dbar .dmeta{display:flex;align-items:baseline;gap:12px;min-width:0}
+.dbar p{margin:0;font:600 16px/1.3 var(--disp);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcount{flex:none;font:500 13px/1 var(--mono);letter-spacing:.05em;color:var(--mute);font-variant-numeric:tabular-nums}
 .dact{display:flex;gap:8px;flex-wrap:wrap}
 .dnote{margin:12px 0 0;padding:10px 14px;border-radius:8px;background:var(--panel2);color:var(--mute);font-size:14px}
 </style>
 <dialog id="dlg" aria-label="영상 재생">
-  <div class="dvid" id="dvid"></div>
+  <div class="dstage">
+    <div class="dvid" id="dvid"></div>
+    <button class="dnav prev" id="dprev" type="button" aria-label="이전 영상" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg></button>
+    <button class="dnav next" id="dnext" type="button" aria-label="다음 영상" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
   <p class="dnote" id="dnote" hidden>내 컴퓨터에서 파일을 직접 열면 유튜브가 재생을 막아요. 사이트에 올리면 정상 재생됩니다.</p>
-  <div class="dbar"><p id="dt"></p><div class="dact"><a class="btn" id="dyt" href="#" target="_blank" rel="noopener">유튜브에서 보기</a><button class="btn" id="dx" type="button">닫기</button></div></div>
+  <div class="dbar"><div class="dmeta"><p id="dt"></p><span class="dcount" id="dcount" hidden></span></div><div class="dact"><a class="btn" id="dyt" href="#" target="_blank" rel="noopener">유튜브에서 보기</a><button class="btn" id="dx" type="button">닫기</button></div></div>
 </dialog>
 
 <script>document.write('<script src="content.js?v='+Date.now()+'"><\/script>')</script>
@@ -530,23 +557,45 @@ $('career').innerHTML=C.slice().reverse().map(c=>{
 $('hl').innerHTML=(window.HIGHLIGHTS||[]).map(h=>'<li>'+ic(h.icon)+'<div><b>'+esc(h.title)+'</b><span>'+esc(h.sub||'')+'</span></div></li>').join('');
 $('skills').innerHTML=K.map(k=>'<div>'+ic(k.icon)+'<h3>'+esc(k.title)+'</h3><ul>'+k.items.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul></div>').join('');
 
-/* 플레이어 */
-const dlg=$('dlg'),dvid=$('dvid');
-function play(src,title){
+/* 플레이어 — 한 프로젝트의 영상들을 라이트박스에서 이전/다음으로 넘겨볼 수 있어요 */
+const dlg=$('dlg'),dvid=$('dvid'),dprev=$('dprev'),dnext=$('dnext'),dcount=$('dcount');
+let PLIST=[],PIDX=0;
+function render(src,title){
   const p=parse(src);if(!p)return;
   if(p.type==='yt')dvid.innerHTML='<iframe src="https://www.youtube.com/embed/'+p.id+'?autoplay=1&rel=0&playsinline=1" title="'+esc(title)+'" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
   else if(p.type==='vimeo')dvid.innerHTML='<iframe src="https://player.vimeo.com/video/'+p.id+'?autoplay=1" title="'+esc(title)+'" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
   else{dvid.innerHTML='<video controls autoplay playsinline></video>';dvid.firstChild.src=p.src}
-  $('dt').textContent=title;
+  $('dt').textContent=title||'';
   const ext=p.type==='yt'?'https://www.youtube.com/watch?v='+p.id:p.type==='vimeo'?'https://vimeo.com/'+p.id:'';
   $('dyt').hidden=!ext;if(ext){$('dyt').href=ext;$('dyt').textContent=p.type==='yt'?'유튜브에서 보기':'비메오에서 보기'}
   $('dnote').hidden=!(location.protocol==='file:'&&p.type!=='file');
-  if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
 }
+function playAt(i){
+  if(!PLIST.length)return;
+  PIDX=(i+PLIST.length)%PLIST.length;
+  const item=PLIST[PIDX];
+  render(item.src,item.title);
+  const multi=PLIST.length>1;
+  dprev.hidden=dnext.hidden=dcount.hidden=!multi;
+  if(multi)dcount.textContent=String(PIDX+1).padStart(2,'0')+' / '+String(PLIST.length).padStart(2,'0');
+}
+function openPlayer(list,i){PLIST=list;if(dlg.showModal){if(!dlg.open)dlg.showModal();}else dlg.setAttribute('open','');playAt(i);}
+function play(src,title){openPlayer([{src,title}],0);}
 $('list').addEventListener('click',e=>{
   const mb=e.target.closest('.morebtn');
   if(mb){const box=document.getElementById(mb.dataset.more);const open=box.hidden;box.hidden=!open;mb.setAttribute('aria-expanded',String(open));mb.querySelector('.mt').textContent=open?'접기':'더보기';mb.querySelector('b').textContent=open?'−':'+'+box.querySelectorAll('.tile').length;return;}
-  const b=e.target.closest('button.tile');if(b)play(b.dataset.src,b.dataset.t);
+  const b=e.target.closest('button.tile');if(!b)return;
+  const scope=b.closest('.proj')||b.closest('.cards');
+  const tiles=scope?[...scope.querySelectorAll('button.tile')]:[b];
+  const list=tiles.map(t=>({src:t.dataset.src,title:t.dataset.t}));
+  openPlayer(list,Math.max(0,tiles.indexOf(b)));
+});
+dprev.addEventListener('click',()=>playAt(PIDX-1));
+dnext.addEventListener('click',()=>playAt(PIDX+1));
+dlg.addEventListener('keydown',e=>{
+  if(PLIST.length<2)return;
+  if(e.key==='ArrowLeft'){e.preventDefault();playAt(PIDX-1);}
+  else if(e.key==='ArrowRight'){e.preventDefault();playAt(PIDX+1);}
 });
 if(parse(S.showreel)){$('reelBtn').hidden=false;$('reelBtn').addEventListener('click',()=>play(S.showreel,'쇼릴'))}
 const closeDlg=()=>{if(dlg.open)dlg.close()};
