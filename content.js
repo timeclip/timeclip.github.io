@@ -209,6 +209,14 @@ window.WORKS = [
     "desc": "지자체 축제와 공공기관 행사의 홍보영상 작업입니다.",
     "videos": [
       {
+        "title": "2026 화성 루나 빛 축제",
+        "youtube": "https://youtu.be/6MCbX8f8qvI"
+      },
+      {
+        "title": "2026 정조 효 문화제 축제",
+        "youtube": "https://youtu.be/v1HNHtIyUuk"
+      },
+      {
         "title": "2026 어린이날 기념 주경기장 개방행사",
         "youtube": "https://youtu.be/uRNrZLzVAsw"
       },
